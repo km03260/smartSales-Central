@@ -4,9 +4,13 @@
 interface Props {
   variant: 'sales' | 'supply' | 'shipping' | 'locations' | 'fileSync';
   class?: string;
+  /** Image au-dessus de la ligne de flottaison (hero) : chargement immédiat et prioritaire */
+  eager?: boolean;
 }
 
-const { variant, class: className = '' } = Astro.props;
+const { variant, class: className = '', eager = false } = Astro.props;
+const loading = eager ? 'eager' : 'lazy';
+const fetchpriority = eager ? 'high' : undefined;
 
 const THEMES = {
   sales:     { from: 'from-blue-500',    to: 'to-blue-600',    accent: 'text-blue-600',    soft: 'bg-blue-50',    border: 'border-blue-100' },
@@ -27,7 +31,8 @@ const t = THEMES[variant];
         src="/im/customSales.webp"
         alt="Capture d'écran customSales — fiche client avec encours, devis et commandes"
         class="absolute inset-0 w-full h-full object-cover object-top"
-        loading="lazy"
+        loading={loading}
+        fetchpriority={fetchpriority}
         decoding="async"
       />
     )}
@@ -36,7 +41,8 @@ const t = THEMES[variant];
         src="/im/customSupplies.webp"
         alt="Capture d'écran customSupplies — panier de commande fournisseur avec plafond franco"
         class="absolute inset-0 w-full h-full object-cover object-top"
-        loading="lazy"
+        loading={loading}
+        fetchpriority={fetchpriority}
         decoding="async"
       />
     )}
@@ -45,7 +51,8 @@ const t = THEMES[variant];
         src="/im/customLocations.webp"
         alt="Capture d'écran customLocations — saisie d'emplacement d'entrepôt par scan (rack, colonne, étage, position)"
         class="absolute inset-0 w-full h-full object-cover object-top"
-        loading="lazy"
+        loading={loading}
+        fetchpriority={fetchpriority}
         decoding="async"
       />
     )}
