@@ -1,12 +1,15 @@
 ---
 /**
- * Faisceau ambré qui part du carré orange du logo (en-tête) et « écrit » le titre du hero,
- * ligne visuelle par ligne visuelle, avec des étincelles à la pointe.
+ * Faisceau ambré qui part du carré orange du logo (en-tête) et « écrit » le titre du hero puis la
+ * phrase d'accroche, ligne visuelle par ligne visuelle, avec des étincelles à la pointe.
+ * Il démarre une fois le téléphone du hero dévoilé ([data-hero-reveal], voir HeroBeam).
  *
  * À placer juste AVANT le <h1 data-title-beam>, dont chaque ligne est un élément [data-line].
+ * Blocs écrits ensuite : [data-beam-text] (un seul bloc, qui peut se replier sur plusieurs lignes).
+ * Blocs [data-beam-after] : masqués pendant l'écriture, ils rejouent leur animation d'entrée à la fin.
  * Le logo de l'en-tête porte [data-logo-mark] (Base.astro).
- * Le titre reste dans le DOM (lecteurs d'écran, SEO) : seul un clip-path le masque pendant l'écriture.
- * Sans JS, en mouvement réduit ou si le titre n'est pas à l'écran, il s'affiche normalement.
+ * Les textes restent dans le DOM (lecteurs d'écran, SEO) : seul un clip-path les masque pendant l'écriture.
+ * Sans JS, en mouvement réduit ou si le titre n'est pas à l'écran, tout s'affiche normalement.
  */
 ---
 
@@ -18,14 +21,24 @@
 </script>
 
 <style is:global>
-  html.tb-armed [data-title-beam] {
+  html.tb-armed :is([data-title-beam], [data-beam-text]) {
     clip-path: inset(0 0 100% 0);
-    /* Filet de sécurité : si le script ne tourne pas, le titre s'affiche au bout de 6 s */
-    animation: tb-failsafe 0s linear 6s forwards;
+    /* Filet de sécurité : si le script ne prend pas la main, tout s'affiche au bout de 9 s */
+    animation: tb-failsafe 0s linear 9s forwards;
   }
-  /* Fin de l'écriture : pas de nouvelle animation d'entrée sur le titre */
-  html.tb-done [data-title-beam] { animation: none; }
+  html.tb-armed [data-beam-after] {
+    visibility: hidden;
+    animation: tb-failsafe-show 0s linear 9s forwards;
+  }
+  /* Le script a pris la main : plus de filet de sécurité, c'est lui qui dévoile */
+  html.tb-running :is([data-title-beam], [data-beam-text], [data-beam-after]) { animation: none; }
+  /* Les classes delay-* posent aussi un transition-delay : il figerait le masque mis à jour à chaque image */
+  html.tb-running :is([data-title-beam], [data-beam-text]) { transition: none; }
+  /* Fin de l'écriture : pas de nouvelle animation d'entrée sur les textes écrits
+     ([data-beam-after] garde la sienne : elle se joue à ce moment-là) */
+  html.tb-done :is([data-title-beam], [data-beam-text]) { animation: none; }
   @keyframes tb-failsafe { to { clip-path: none; } }
+  @keyframes tb-failsafe-show { to { visibility: visible; } }
   .tb-canvas {
     position: fixed;
     inset: 0;
@@ -49,6 +62,8 @@
   const ORANGE_CENTER = 55 / 72; // centre du carré orange dans le viewBox 72×72 du logo
   const root = document.documentElement;
   const title = document.querySelector<HTMLElement>('[data-title-beam]');
+  // Blocs écrits, dans l'ordre : le titre puis les textes [data-beam-text]
+  const blocks = title ? [title, ...document.querySelectorAll<HTMLElement>('[data-beam-text]')] : [];
 
   const rand = (a: number, b: number) => a + Math.random() * (b - a);
   const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -57,17 +72,17 @@
 
   function finish(canvas?: HTMLCanvasElement) {
     canvas?.remove();
-    if (title) {
-      title.style.clipPath = '';
-      title.querySelectorAll<HTMLElement>('[data-line]').forEach(l => { l.style.clipPath = ''; });
-    }
+    blocks.forEach(b => {
+      b.style.clipPath = '';
+      b.querySelectorAll<HTMLElement>('[data-line]').forEach(l => { l.style.clipPath = ''; });
+    });
     root.classList.add('tb-done');
-    root.classList.remove('tb-armed');
+    root.classList.remove('tb-armed', 'tb-running');
   }
 
-  // Lignes visuelles du titre (une ligne [data-line] peut se replier sur mobile), en coordonnées du titre
-  function measureRows(el: HTMLElement, lines: HTMLElement[]): Row[] {
-    const box = el.getBoundingClientRect();
+  // Lignes visuelles (une ligne peut se replier), en coordonnées du titre
+  function measureRows(ref: HTMLElement, lines: HTMLElement[]): Row[] {
+    const box = ref.getBoundingClientRect();
     const rows: Row[] = [];
     lines.forEach((line, index) => {
       const range = document.createRange();
@@ -84,7 +99,8 @@
         } else rows.push(rect);
       }
     });
-    return rows.sort((a, b) => a.top - b.top);
+    // Ordre de lecture : ligne logique, puis de haut en bas
+    return rows.sort((a, b) => a.line - b.line || a.top - b.top);
   }
 
   // Masque chaque ligne séparément : les jambages d'une ligne ne débordent pas sur la suivante.
@@ -93,6 +109,7 @@
     const m = 40;
     lines.forEach((line, index) => {
       const mine = rows.map((r, i) => (r.line === index ? i : -1)).filter(i => i >= 0);
+      if (!mine.length) return;
       const first = mine[0];
       const last = mine[mine.length - 1];
       if (last < k) line.style.clipPath = 'none';
@@ -114,12 +131,22 @@
     const first = title.getBoundingClientRect();
     if (first.bottom < 0 || first.top > innerHeight) return finish();
 
-    // Les positions dépendent de la police du titre : on l'attend (au plus 1,5 s)
-    await Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1500))]);
-    await new Promise(r => setTimeout(r, 250));
+    // Le téléphone s'affiche d'abord : on attend la fin de son dévoilement (aucun sur mobile
+    // ou en mouvement réduit), au plus 4 s. Les positions dépendent aussi de la police du titre.
+    const reveal = document.querySelector<HTMLElement>('[data-hero-reveal]');
+    const phoneShown = reveal?.getAnimations
+      ? Promise.all(reveal.getAnimations().map(a => a.finished)).catch(() => undefined)
+      : new Promise(r => setTimeout(r, 2800));
+    const fontsLoaded = Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1500))]);
+    await Promise.race([Promise.all([phoneShown, fontsLoaded]), new Promise(r => setTimeout(r, 4000))]);
+    await new Promise(r => setTimeout(r, 200));
 
     const mark = [...document.querySelectorAll<HTMLElement>('[data-logo-mark]')].find(el => el.getBoundingClientRect().width > 0);
-    const lines = [...title.querySelectorAll<HTMLElement>('[data-line]')];
+    // Lignes masquées une à une : les [data-line] d'un bloc, sinon le bloc entier
+    const lines = blocks.flatMap(b => {
+      const own = [...b.querySelectorAll<HTMLElement>('[data-line]')];
+      return own.length ? own : [b];
+    });
     const rows = measureRows(title, lines);
     if (!mark || !rows.length) return finish();
     const titleBox = title.getBoundingClientRect();
@@ -127,9 +154,13 @@
       const r = l.getBoundingClientRect();
       return { x: r.left - titleBox.left, y: r.top - titleBox.top };
     });
+    // Le titre écrit plus lentement que la phrase (corps bien plus grand)
+    const inTitle = (row: Row) => title.contains(lines[row.line]);
+
     // Bascule du masque global (CSS) vers les masques par ligne, dans la même image
+    root.classList.add('tb-running');
     applyReveal(lines, offsets, rows, 0, rows[0].left);
-    title.style.clipPath = 'none';
+    blocks.forEach(b => { if (!lines.includes(b)) b.style.clipPath = 'none'; });
 
     const canvas = document.createElement('canvas');
     canvas.className = 'tb-canvas';
@@ -151,11 +182,16 @@
     const sparkRgb = dark ? '255, 191, 71' : '245, 158, 11';
 
     // Chronologie : le faisceau rejoint la 1re ligne, écrit chaque ligne, revient à la ligne, puis se retire
-    const speed = innerWidth < 768 ? 550 : 800; // px/s
+    const mobile = innerWidth < 768;
+    const speed = (row: Row) => (inTitle(row) ? (mobile ? 550 : 850) : (mobile ? 1000 : 1500)); // px/s
     const segments: Segment[] = [{ kind: 'reach', dur: 420 }];
     rows.forEach((row, i) => {
-      segments.push({ kind: 'write', row: i, dur: Math.max(280, ((row.right - row.left) / speed) * 1000) });
-      if (i < rows.length - 1) segments.push({ kind: 'return', row: i, dur: 150 });
+      segments.push({ kind: 'write', row: i, dur: Math.max(inTitle(row) ? 280 : 200, ((row.right - row.left) / speed(row)) * 1000) });
+      if (i < rows.length - 1) {
+        const next = rows[i + 1];
+        const dur = inTitle(row) !== inTitle(next) ? 220 : inTitle(row) ? 150 : 120;
+        segments.push({ kind: 'return', row: i, dur });
+      }
     });
     segments.push({ kind: 'retract', dur: 380 });
     const total = segments.reduce((s, seg) => s + seg.dur, 0);
@@ -168,6 +204,8 @@
       const r = mark.getBoundingClientRect();
       return { x: r.left + r.width * ORANGE_CENTER, y: r.top + r.height * ORANGE_CENTER };
     };
+    // Taille du point d'impact selon la hauteur de la ligne
+    const tipSize = (r: Row) => Math.min(30, Math.max(16, (r.bottom - r.top) * 0.45));
 
     const glow = (p: Pt, radius: number, alpha: number) => {
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
@@ -180,12 +218,11 @@
       ctx.fill();
     };
 
-    const frame = (now: number) => {
-      if (aborted) return finish(canvas);
+    const draw = (now: number): boolean => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       let t = now - start;
-      if (t >= total) return finish(canvas);
+      if (t >= total) return false;
 
       // Segment courant
       let i = 0;
@@ -200,17 +237,20 @@
 
       let tip: Pt;
       let alpha = 1;
+      let size: number;
       let writing: Row | null = null;
       if (seg.kind === 'reach') {
         const target = toView(rows[0].left, mid(rows[0]));
         const e = easeOut(p);
         tip = { x: lerp(o.x, target.x, e), y: lerp(o.y, target.y, e) };
         alpha = Math.min(1, p * 3);
+        size = tipSize(rows[0]);
         applyReveal(lines, offsets, rows, 0, rows[0].left);
       } else if (seg.kind === 'write') {
         const row = rows[seg.row];
         const x = lerp(row.left, row.right, easeInOut(p));
         tip = toView(x, mid(row));
+        size = tipSize(row);
         writing = row;
         applyReveal(lines, offsets, rows, seg.row, x);
       } else if (seg.kind === 'return') {
@@ -218,6 +258,7 @@
         const b = rows[seg.row + 1];
         const e = easeInOut(p);
         tip = toView(lerp(a.right, b.left, e), lerp(mid(a), mid(b), e));
+        size = lerp(tipSize(a), tipSize(b), e);
         applyReveal(lines, offsets, rows, seg.row + 1, b.left);
       } else {
         const lastRow = rows[rows.length - 1];
@@ -225,6 +266,7 @@
         const e = easeInOut(p);
         tip = { x: lerp(from.x, o.x, e), y: lerp(from.y, o.y, e) };
         alpha = 1 - p;
+        size = tipSize(lastRow);
         applyReveal(lines, offsets, rows, rows.length, 0);
       }
 
@@ -267,19 +309,20 @@
       ctx.restore();
 
       // Point d'impact
-      glow(tip, 30, alpha);
+      glow(tip, size, alpha);
 
       // Étincelles : jaillissent de la pointe pendant l'écriture puis retombent
       if (writing) {
         const h = writing.bottom - writing.top;
-        for (let k = 0; k < 3; k++) {
+        const big = inTitle(writing);
+        for (let k = 0; k < (big ? 3 : 2); k++) {
           sparks.push({
             x: tip.x,
             y: tip.y + rand(-0.35, 0.35) * h,
             vx: rand(-90, 160),
-            vy: rand(-220, 30),
+            vy: big ? rand(-220, 30) : rand(-150, 20),
             life: 0,
-            max: rand(0.35, 0.8),
+            max: big ? rand(0.35, 0.8) : rand(0.25, 0.55),
           });
         }
         if (sparks.length > 160) sparks.splice(0, sparks.length - 160);
@@ -297,11 +340,18 @@
         ctx.arc(s.x, s.y, 0.6 + 1.4 * a, 0, Math.PI * 2);
         ctx.fill();
       }
+      return true;
+    };
 
-      requestAnimationFrame(frame);
+    const frame = (now: number) => {
+      let more = false;
+      // Une erreur ne doit jamais laisser les textes masqués
+      try { more = !aborted && draw(now); } catch { more = false; }
+      if (more) requestAnimationFrame(frame);
+      else finish(canvas);
     };
     requestAnimationFrame(frame);
   }
 
-  run();
+  run().catch(() => finish());
 </script>

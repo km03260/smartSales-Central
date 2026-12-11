@@ -96,7 +96,7 @@ const MOCKUP_VARIANT = {
     <div class="max-w-7xl mx-auto px-6 pt-16 md:pt-24 pb-12 grid md:grid-cols-2 gap-12 items-center">
       <!-- Texte -->
       <div>
-        <div class="animate-fade-in-up inline-flex items-center gap-2 glass-strong text-indigo-700 px-4 py-1.5 rounded-full text-sm font-medium mb-8">
+        <div data-beam-after class="animate-fade-in-up inline-flex items-center gap-2 glass-strong text-indigo-700 px-4 py-1.5 rounded-full text-sm font-medium mb-8">
           <span class="relative flex h-2 w-2">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-60"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
@@ -111,11 +111,11 @@ const MOCKUP_VARIANT = {
           <span class="block" data-line>le terrain.</span>
         </h1>
 
-        <p class="animate-fade-in-up delay-200 text-lg md:text-xl text-gray-500 dark:text-gray-300 max-w-xl mb-10 leading-relaxed">
+        <p data-beam-text class="animate-fade-in-up delay-200 text-lg md:text-xl text-gray-500 dark:text-gray-300 max-w-xl mb-10 leading-relaxed">
           Ventes, achats, expéditions, documents : <strong class="text-gray-900 dark:text-gray-100 font-semibold"><span id="apps-count-inline">{apps.length}</span> applications mobiles</strong> qui fonctionnent hors-ligne et se synchronisent en temps réel avec votre ERP.
         </p>
 
-        <div class="animate-fade-in-up delay-300 flex flex-col sm:flex-row gap-3">
+        <div data-beam-after class="animate-fade-in-up delay-300 flex flex-col sm:flex-row gap-3">
           <a href="#apps" class="group inline-flex items-center justify-center gap-2 bg-gray-900 text-white px-6 py-3.5 rounded-full font-semibold hover:bg-gray-800 transition-all duration-300 hover:-translate-y-0.5 shadow-xl shadow-gray-900/20">
             Découvrir la suite
             <svg class="w-4 h-4 transition-transform group-hover:translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
@@ -127,7 +127,7 @@ const MOCKUP_VARIANT = {
         </div>
 
         <!-- Trust strip -->
-        <div class="animate-fade-in-up delay-500 flex items-center gap-6 mt-12 text-sm text-gray-500 dark:text-gray-300">
+        <div data-beam-after class="animate-fade-in-up delay-500 flex items-center gap-6 mt-12 text-sm text-gray-500 dark:text-gray-300">
           <div class="flex items-center gap-2">
             <div class="flex -space-x-2">
               {[0,1,2,3].map((i) => (
