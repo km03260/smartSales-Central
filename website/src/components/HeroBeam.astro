@@ -17,6 +17,11 @@ const CURVES = [
   { d: 'M 16 -180 C 16 -50, 40 -10, 130 -5', side: 'r', delay: -0.4 },
   { d: 'M 26 -120 C 26 -35, 56 -10, 170 -8', side: 'r', delay: -1.1 },
 ];
+
+// Trajet du flux sur le contour (téléphone 320×650 dès md, coins de 42px) :
+// de l'impact vers le coin haut droit, puis le long du bord droit
+const RIM = 'M 256 0 L 278 0 A 42 42 0 0 1 320 42 L 320 600';
+const RIM_SPARKS = [0, -0.55, -1.1];
 ---
 
 <div class="hb-stage animate-float">
@@ -41,6 +46,8 @@ const CURVES = [
         <path class="hb-curve-flow" d={c.d} pathLength="100" stroke={`url(#hb-grad-${c.side})`} style={`animation-delay: ${c.delay}s`} />
       ))}
     </svg>
+    <div class="hb-side-glow"></div>
+    <div class="hb-side-dots"><div class="hb-dots-tex"></div></div>
     <div class="hb-prism">
       <div class="hb-prism-base"></div>
       <div class="hb-prism-flow"></div>
@@ -66,6 +73,31 @@ const CURVES = [
     <div class="hb-wash-box"><div class="hb-wash"></div></div>
     <div class="hb-impact"></div>
     <div class="hb-edge-top"></div>
+    <svg class="hb-rim" viewBox="0 0 320 650" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="hb-rim-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="560">
+          <stop offset="0" stop-color="#fff" />
+          <stop offset="0.5" stop-color="#fff" stop-opacity="0.8" />
+          <stop offset="1" stop-color="#fff" stop-opacity="0" />
+        </linearGradient>
+        <mask id="hb-rim-mask" maskUnits="userSpaceOnUse" x="200" y="-30" width="160" height="660">
+          <rect x="200" y="-30" width="160" height="660" fill="url(#hb-rim-fade)" />
+        </mask>
+        <filter id="hb-rim-blur" x="-50%" y="-10%" width="200%" height="120%">
+          <feGaussianBlur stdDeviation="4" />
+        </filter>
+      </defs>
+      <g mask="url(#hb-rim-mask)">
+        <path class="hb-rim-glow" d={RIM} filter="url(#hb-rim-blur)" />
+        <path class="hb-rim-line" d={RIM} />
+        {RIM_SPARKS.map(delay => (
+          <path class="hb-rim-spark-glow" d={RIM} pathLength="100" filter="url(#hb-rim-blur)" style={`animation-delay: ${delay}s`} />
+        ))}
+        {RIM_SPARKS.map(delay => (
+          <path class="hb-rim-spark" d={RIM} pathLength="100" style={`animation-delay: ${delay}s`} />
+        ))}
+      </g>
+    </svg>
   </div>
 </div>
 
@@ -93,6 +125,7 @@ const CURVES = [
     --hb-pulse: rgba(255, 255, 255, 0.85);
     --hb-curve: #818cf8;
     --hb-curve-op: 0.3;
+    --hb-spark: #6366f1;
     --hb-p1: #8b5cf6;
     --hb-p2: #e879f9;
     --hb-p3: #22d3ee;
@@ -112,6 +145,7 @@ const CURVES = [
     --hb-pulse: rgba(255, 255, 255, 0.9);
     --hb-curve: #ffffff;
     --hb-curve-op: 0.45;
+    --hb-spark: #ffffff;
     --hb-p1: #a78bfa;
     --hb-p2: #f0abfc;
     --hb-p3: #67e8f9;
@@ -341,17 +375,60 @@ const CURVES = [
     stroke-dasharray: 18 82;
     animation: hb-curve-flow 1.8s linear infinite;
   }
+  /* Flux qui file de l'impact vers le coin puis descend le long du bord droit */
+  .hb-rim {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    opacity: 0;
+    animation: hb-land 0.9s ease-out 2.7s both;
+  }
+  .hb-rim path { fill: none; stroke-linecap: round; }
+  .hb-rim-glow { stroke: var(--hb-halo); stroke-width: 14; }
+  .hb-rim-line { stroke: var(--hb-flash); stroke-width: 2; }
+  .hb-rim-spark-glow, .hb-rim-spark {
+    stroke-dasharray: 12 88;
+    animation: hb-curve-flow 1.6s linear infinite;
+  }
+  .hb-rim-spark-glow { stroke: var(--hb-halo); stroke-width: 16; }
+  .hb-rim-spark { stroke: var(--hb-spark); stroke-width: 3; }
+
+  /* Lueur et trame de points qui continuent de couler le long du bord droit */
+  .hb-side-glow, .hb-side-dots {
+    position: absolute;
+    top: 0;
+    opacity: 0;
+    animation: hb-land 1.2s ease-out 2.75s both;
+  }
+  .hb-side-glow {
+    right: -70px;
+    width: 140px;
+    height: 540px;
+    background: radial-gradient(ellipse 50% 100% at 50% 0%, var(--hb-glow-1) 0%, var(--hb-glow-2) 40%, transparent 75%);
+    filter: blur(12px);
+  }
+  .hb-side-dots {
+    right: -60px;
+    width: 120px;
+    height: 500px;
+    overflow: hidden;
+    -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 0%, rgba(0, 0, 0, 0.4) 45%, transparent 75%);
+    mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 0%, rgba(0, 0, 0, 0.4) 45%, transparent 75%);
+  }
+
   /* Reflet irisé qui descend le long du bord droit, à l'extérieur du téléphone */
   .hb-prism {
     position: absolute;
     top: 6px;
-    right: -13px;
-    width: 26px;
-    height: 440px;
+    right: -19px;
+    width: 30px;
+    height: 480px;
     overflow: hidden;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 35%, transparent 100%);
     mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 35%, transparent 100%);
-    filter: blur(1.5px);
+    filter: blur(1px);
     opacity: 0;
     animation: hb-land 1.2s ease-out 2.75s both;
   }
@@ -361,7 +438,7 @@ const CURVES = [
     right: 0;
     background: linear-gradient(to right, transparent 0%, var(--hb-p1) 22%, var(--hb-p2) 40%, #ffffff 52%, var(--hb-p3) 64%, var(--hb-p4) 80%, transparent 100%);
   }
-  .hb-prism-base { top: 0; bottom: 0; opacity: 0.75; }
+  .hb-prism-base { top: 0; bottom: 0; }
   .hb-prism-flow {
     top: -180px;
     bottom: 0;
@@ -383,9 +460,9 @@ const CURVES = [
   @keyframes hb-curve-flow { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .hb-beam, .hb-bloom, .hb-impact, .hb-edge-top, .hb-curves, .hb-prism,
+    .hb-beam, .hb-bloom, .hb-impact, .hb-edge-top, .hb-curves, .hb-prism, .hb-rim, .hb-side-glow, .hb-side-dots,
     .hb-dots-tex, .hb-prism-flow { animation: none; }
-    .hb-bloom, .hb-impact, .hb-edge-top, .hb-curves, .hb-prism { opacity: 0.85; }
-    .hb-pulse, .hb-curve-flow, .hb-floor, .hb-scan, .hb-wash-box { display: none; }
+    .hb-bloom, .hb-impact, .hb-edge-top, .hb-curves, .hb-prism, .hb-rim, .hb-side-glow, .hb-side-dots { opacity: 0.85; }
+    .hb-pulse, .hb-curve-flow, .hb-rim-spark, .hb-rim-spark-glow, .hb-floor, .hb-scan, .hb-wash-box { display: none; }
   }
 </style>
