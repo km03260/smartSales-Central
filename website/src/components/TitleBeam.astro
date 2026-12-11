@@ -1,0 +1,307 @@
+---
+/**
+ * Faisceau ambré qui part du carré orange du logo (en-tête) et « écrit » le titre du hero,
+ * ligne visuelle par ligne visuelle, avec des étincelles à la pointe.
+ *
+ * À placer juste AVANT le <h1 data-title-beam>, dont chaque ligne est un élément [data-line].
+ * Le logo de l'en-tête porte [data-logo-mark] (Base.astro).
+ * Le titre reste dans le DOM (lecteurs d'écran, SEO) : seul un clip-path le masque pendant l'écriture.
+ * Sans JS, en mouvement réduit ou si le titre n'est pas à l'écran, il s'affiche normalement.
+ */
+---
+
+<!-- Avant le rendu du titre : on le masque d'emblée pour éviter qu'il apparaisse puis disparaisse -->
+<script is:inline>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('tb-armed');
+  }
+</script>
+
+<style is:global>
+  html.tb-armed [data-title-beam] {
+    clip-path: inset(0 0 100% 0);
+    /* Filet de sécurité : si le script ne tourne pas, le titre s'affiche au bout de 6 s */
+    animation: tb-failsafe 0s linear 6s forwards;
+  }
+  /* Fin de l'écriture : pas de nouvelle animation d'entrée sur le titre */
+  html.tb-done [data-title-beam] { animation: none; }
+  @keyframes tb-failsafe { to { clip-path: none; } }
+  .tb-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 60;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  type Pt = { x: number; y: number };
+  type Row = { left: number; right: number; top: number; bottom: number; line: number };
+  type Segment =
+    | { kind: 'reach'; dur: number }
+    | { kind: 'write'; row: number; dur: number }
+    | { kind: 'return'; row: number; dur: number }
+    | { kind: 'retract'; dur: number };
+  type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number };
+
+  const ORANGE_CENTER = 55 / 72; // centre du carré orange dans le viewBox 72×72 du logo
+  const root = document.documentElement;
+  const title = document.querySelector<HTMLElement>('[data-title-beam]');
+
+  const rand = (a: number, b: number) => a + Math.random() * (b - a);
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+  const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+  const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  function finish(canvas?: HTMLCanvasElement) {
+    canvas?.remove();
+    if (title) {
+      title.style.clipPath = '';
+      title.querySelectorAll<HTMLElement>('[data-line]').forEach(l => { l.style.clipPath = ''; });
+    }
+    root.classList.add('tb-done');
+    root.classList.remove('tb-armed');
+  }
+
+  // Lignes visuelles du titre (une ligne [data-line] peut se replier sur mobile), en coordonnées du titre
+  function measureRows(el: HTMLElement, lines: HTMLElement[]): Row[] {
+    const box = el.getBoundingClientRect();
+    const rows: Row[] = [];
+    lines.forEach((line, index) => {
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      for (const r of range.getClientRects()) {
+        if (r.width < 1 || r.height < 1) continue;
+        const rect = { left: r.left - box.left, right: r.right - box.left, top: r.top - box.top, bottom: r.bottom - box.top, line: index };
+        const row = rows.find(x => x.line === index && Math.abs((x.top + x.bottom) / 2 - (rect.top + rect.bottom) / 2) < r.height / 2);
+        if (row) {
+          row.left = Math.min(row.left, rect.left);
+          row.right = Math.max(row.right, rect.right);
+          row.top = Math.min(row.top, rect.top);
+          row.bottom = Math.max(row.bottom, rect.bottom);
+        } else rows.push(rect);
+      }
+    });
+    return rows.sort((a, b) => a.top - b.top);
+  }
+
+  // Masque chaque ligne séparément : les jambages d'une ligne ne débordent pas sur la suivante.
+  // État = ligne visuelle k dévoilée jusqu'à x (coordonnées du titre) ; celles d'avant sont visibles.
+  function applyReveal(lines: HTMLElement[], offsets: Pt[], rows: Row[], k: number, x: number) {
+    const m = 40;
+    lines.forEach((line, index) => {
+      const mine = rows.map((r, i) => (r.line === index ? i : -1)).filter(i => i >= 0);
+      const first = mine[0];
+      const last = mine[mine.length - 1];
+      if (last < k) line.style.clipPath = 'none';
+      else if (first > k) line.style.clipPath = 'polygon(0 0, 0 0, 0 0)';
+      else {
+        const r = rows[k];
+        const o = offsets[index];
+        const w = line.offsetWidth;
+        const top = r.top - o.y;
+        const bottom = k === last ? r.bottom - o.y + m : r.bottom - o.y + 2;
+        const xl = x - o.x;
+        line.style.clipPath = `polygon(${-m}px ${-m}px, ${w + m}px ${-m}px, ${w + m}px ${top}px, ${xl}px ${top}px, ${xl}px ${bottom}px, ${-m}px ${bottom}px)`;
+      }
+    });
+  }
+
+  async function run() {
+    if (!title || !root.classList.contains('tb-armed')) return;
+    const first = title.getBoundingClientRect();
+    if (first.bottom < 0 || first.top > innerHeight) return finish();
+
+    // Les positions dépendent de la police du titre : on l'attend (au plus 1,5 s)
+    await Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1500))]);
+    await new Promise(r => setTimeout(r, 250));
+
+    const mark = [...document.querySelectorAll<HTMLElement>('[data-logo-mark]')].find(el => el.getBoundingClientRect().width > 0);
+    const lines = [...title.querySelectorAll<HTMLElement>('[data-line]')];
+    const rows = measureRows(title, lines);
+    if (!mark || !rows.length) return finish();
+    const titleBox = title.getBoundingClientRect();
+    const offsets = lines.map(l => {
+      const r = l.getBoundingClientRect();
+      return { x: r.left - titleBox.left, y: r.top - titleBox.top };
+    });
+    // Bascule du masque global (CSS) vers les masques par ligne, dans la même image
+    applyReveal(lines, offsets, rows, 0, rows[0].left);
+    title.style.clipPath = 'none';
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'tb-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return finish(canvas);
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
+    ctx.scale(dpr, dpr);
+
+    let aborted = false;
+    addEventListener('resize', () => { aborted = true; }, { once: true });
+
+    const dark = root.classList.contains('dark');
+    const core = dark ? '#fff7ed' : '#f59e0b';
+    const amber = (a: number) => (dark ? `rgba(245, 158, 11, ${a})` : `rgba(217, 119, 6, ${a})`);
+    const sparkRgb = dark ? '255, 191, 71' : '245, 158, 11';
+
+    // Chronologie : le faisceau rejoint la 1re ligne, écrit chaque ligne, revient à la ligne, puis se retire
+    const speed = innerWidth < 768 ? 550 : 800; // px/s
+    const segments: Segment[] = [{ kind: 'reach', dur: 420 }];
+    rows.forEach((row, i) => {
+      segments.push({ kind: 'write', row: i, dur: Math.max(280, ((row.right - row.left) / speed) * 1000) });
+      if (i < rows.length - 1) segments.push({ kind: 'return', row: i, dur: 150 });
+    });
+    segments.push({ kind: 'retract', dur: 380 });
+    const total = segments.reduce((s, seg) => s + seg.dur, 0);
+
+    const sparks: Spark[] = [];
+    const start = performance.now();
+    let last = start;
+
+    const origin = (): Pt => {
+      const r = mark.getBoundingClientRect();
+      return { x: r.left + r.width * ORANGE_CENTER, y: r.top + r.height * ORANGE_CENTER };
+    };
+
+    const glow = (p: Pt, radius: number, alpha: number) => {
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+      g.addColorStop(0, dark ? `rgba(255, 247, 237, ${alpha})` : amber(alpha));
+      g.addColorStop(0.35, amber(alpha * 0.6));
+      g.addColorStop(1, amber(0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    const frame = (now: number) => {
+      if (aborted) return finish(canvas);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      let t = now - start;
+      if (t >= total) return finish(canvas);
+
+      // Segment courant
+      let i = 0;
+      while (t > segments[i].dur) { t -= segments[i].dur; i++; }
+      const seg = segments[i];
+      const p = t / seg.dur;
+
+      const box = title.getBoundingClientRect();
+      const toView = (x: number, y: number): Pt => ({ x: box.left + x, y: box.top + y });
+      const mid = (r: Row) => (r.top + r.bottom) / 2;
+      const o = origin();
+
+      let tip: Pt;
+      let alpha = 1;
+      let writing: Row | null = null;
+      if (seg.kind === 'reach') {
+        const target = toView(rows[0].left, mid(rows[0]));
+        const e = easeOut(p);
+        tip = { x: lerp(o.x, target.x, e), y: lerp(o.y, target.y, e) };
+        alpha = Math.min(1, p * 3);
+        applyReveal(lines, offsets, rows, 0, rows[0].left);
+      } else if (seg.kind === 'write') {
+        const row = rows[seg.row];
+        const x = lerp(row.left, row.right, easeInOut(p));
+        tip = toView(x, mid(row));
+        writing = row;
+        applyReveal(lines, offsets, rows, seg.row, x);
+      } else if (seg.kind === 'return') {
+        const a = rows[seg.row];
+        const b = rows[seg.row + 1];
+        const e = easeInOut(p);
+        tip = toView(lerp(a.right, b.left, e), lerp(mid(a), mid(b), e));
+        applyReveal(lines, offsets, rows, seg.row + 1, b.left);
+      } else {
+        const lastRow = rows[rows.length - 1];
+        const from = toView(lastRow.right, mid(lastRow));
+        const e = easeInOut(p);
+        tip = { x: lerp(from.x, o.x, e), y: lerp(from.y, o.y, e) };
+        alpha = 1 - p;
+        applyReveal(lines, offsets, rows, rows.length, 0);
+      }
+
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+      ctx.lineCap = 'round';
+
+      // Le carré orange s'allume
+      glow(o, 22, 0.9 * alpha);
+
+      // Le faisceau : halo ambré + cœur fin
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const g = ctx.createLinearGradient(o.x, o.y, tip.x, tip.y);
+      g.addColorStop(0, amber(0.35));
+      g.addColorStop(1, amber(0.95));
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 5;
+      ctx.shadowColor = amber(1);
+      ctx.shadowBlur = 16;
+      ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(tip.x, tip.y); ctx.stroke();
+      ctx.strokeStyle = core;
+      ctx.lineWidth = 1.4;
+      ctx.shadowBlur = 6;
+      ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(tip.x, tip.y); ctx.stroke();
+
+      // Bord d'écriture : une barre lumineuse sur la hauteur de la ligne
+      if (writing) {
+        const top = box.top + writing.top;
+        const bottom = box.top + writing.bottom;
+        const bar = ctx.createLinearGradient(0, top, 0, bottom);
+        bar.addColorStop(0, amber(0));
+        bar.addColorStop(0.5, dark ? 'rgba(255, 247, 237, 0.95)' : amber(0.95));
+        bar.addColorStop(1, amber(0));
+        ctx.strokeStyle = bar;
+        ctx.lineWidth = 2;
+        ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.moveTo(tip.x, top); ctx.lineTo(tip.x, bottom); ctx.stroke();
+      }
+      ctx.restore();
+
+      // Point d'impact
+      glow(tip, 30, alpha);
+
+      // Étincelles : jaillissent de la pointe pendant l'écriture puis retombent
+      if (writing) {
+        const h = writing.bottom - writing.top;
+        for (let k = 0; k < 3; k++) {
+          sparks.push({
+            x: tip.x,
+            y: tip.y + rand(-0.35, 0.35) * h,
+            vx: rand(-90, 160),
+            vy: rand(-220, 30),
+            life: 0,
+            max: rand(0.35, 0.8),
+          });
+        }
+        if (sparks.length > 160) sparks.splice(0, sparks.length - 160);
+      }
+      for (let k = sparks.length - 1; k >= 0; k--) {
+        const s = sparks[k];
+        s.life += dt;
+        if (s.life >= s.max) { sparks.splice(k, 1); continue; }
+        s.vy += 700 * dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        const a = 1 - s.life / s.max;
+        ctx.fillStyle = `rgba(${sparkRgb}, ${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 0.6 + 1.4 * a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  run();
+</script>

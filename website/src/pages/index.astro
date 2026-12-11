@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PhoneMockup from '../components/PhoneMockup.astro';
 import AppNetwork from '../components/AppNetwork.astro';
 import HeroBeam from '../components/HeroBeam.astro';
+import TitleBeam from '../components/TitleBeam.astro';
 
 const API_URL = import.meta.env.PUBLIC_API_URL || 'https://api.customapps.fr';
 
@@ -103,10 +104,11 @@ const MOCKUP_VARIANT = {
           Compatible WaveSoft ERP · Mode hors-ligne
         </div>
 
-        <h1 class="animate-fade-in-up delay-100 text-5xl md:text-7xl font-extrabold text-gray-900 dark:text-gray-100 leading-[1.05] mb-6 tracking-tight">
-          Une suite d'apps
-          <span class="block">pour <span class="font-display-italic text-gradient">digitaliser</span></span>
-          <span class="block">le terrain.</span>
+        <TitleBeam />
+        <h1 data-title-beam class="animate-fade-in-up delay-100 text-5xl md:text-7xl font-extrabold text-gray-900 dark:text-gray-100 leading-[1.05] mb-6 tracking-tight">
+          <span class="block" data-line>Une suite d'apps</span>
+          <span class="block" data-line>pour <span class="font-display-italic text-gradient">digitaliser</span></span>
+          <span class="block" data-line>le terrain.</span>
         </h1>
 
         <p class="animate-fade-in-up delay-200 text-lg md:text-xl text-gray-500 dark:text-gray-300 max-w-xl mb-10 leading-relaxed">
