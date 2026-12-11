@@ -1,101 +1,71 @@
 import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { sendContactNotification } from '../services/emailService.js';
+import rateLimit from '../middleware/rateLimit.js';
 
 const router = Router();
 const prisma = new PrismaClient();
 
+// Longueurs max alignées sur les colonnes de contact_requests (message : texte libre, borné ici)
+const MAX_LENGTH = { name: 200, email: 200, company: 200, phone: 50, message: 5000 };
+const TYPES = ['info', 'demo', 'support', 'other'];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^[0-9+().\/\s-]{6,50}$/;
+
+const contactLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: 'Trop de demandes envoyées. Merci de réessayer dans quelques minutes.',
+});
+
 /**
  * POST /api/contact
- * Formulaire de contact depuis le site vitrine.
- * Body: { name, email, company?, phone, message, type? }
+ * Formulaire de contact depuis le site vitrine (seule route publique : la gestion est dans admin/contacts.js).
+ * Body: { name, email, company?, phone, message, type?, website? }
  */
-router.post('/', async (req, res) => {
+router.post('/', contactLimiter, async (req, res) => {
   try {
-    const { name, email, company, phone, message, type } = req.body;
+    const body = req.body || {};
+
+    // Pot de miel : champ invisible pour un humain, rempli par les robots. On fait comme si tout allait bien.
+    if (body.website) {
+      return res.status(201).json({ success: true });
+    }
+
+    const text = (key) => (typeof body[key] === 'string' ? body[key].trim() : '');
+    const line = (key) => text(key).replace(/\s+/g, ' ');
+    const name = line('name');
+    const email = line('email');
+    const company = line('company');
+    const phone = line('phone');
+    const message = text('message');
+    const type = TYPES.includes(body.type) ? body.type : 'info';
 
     if (!name || !email || !phone || !message) {
-      return res.status(400).json({ error: 'name, email, phone et message requis' });
+      return res.status(400).json({ error: 'Merci de renseigner votre nom, email, téléphone et message.' });
+    }
+    const values = { name, email, company, phone, message };
+    if (Object.keys(MAX_LENGTH).some(key => values[key].length > MAX_LENGTH[key])) {
+      return res.status(400).json({ error: 'Un des champs dépasse la longueur autorisée.' });
+    }
+    if (!EMAIL_RE.test(email)) {
+      return res.status(400).json({ error: 'Adresse email invalide.' });
+    }
+    if (!PHONE_RE.test(phone)) {
+      return res.status(400).json({ error: 'Numéro de téléphone invalide.' });
     }
 
     const contact = await prisma.contactRequest.create({
-      data: {
-        name,
-        email,
-        company: company || '',
-        phone: phone || '',
-        message,
-        type: type || 'info',
-      },
+      data: { name, email, company, phone, message, type },
     });
 
     // Notification email (non bloquant — on ne veut pas faire échouer la demande si SMTP down)
-    sendContactNotification({ name, email, company, phone, message, type: type || 'info' })
+    sendContactNotification({ name, email, company, phone, message, type })
       .catch(err => console.error('[CONTACT:NOTIFY]', err.message));
 
     res.status(201).json({ success: true, id: contact.id });
   } catch (error) {
     console.error('[CONTACT]', error);
-    res.status(500).json({ error: 'Erreur serveur' });
-  }
-});
-
-/**
- * GET /api/admin/contacts/unread-count
- * Nombre de demandes non traitées (status = 'new'). À déclarer AVANT la route '/'.
- */
-router.get('/unread-count', async (req, res) => {
-  try {
-    const count = await prisma.contactRequest.count({ where: { status: 'new' } });
-    res.json({ count });
-  } catch (error) {
-    console.error('[CONTACTS:UNREAD]', error);
-    res.status(500).json({ error: 'Erreur serveur' });
-  }
-});
-
-/**
- * GET /api/admin/contacts (réutilisé côté admin)
- */
-router.get('/', async (req, res) => {
-  try {
-    const contacts = await prisma.contactRequest.findMany({
-      orderBy: { createdAt: 'desc' },
-    });
-    res.json(contacts);
-  } catch (error) {
-    console.error('[CONTACTS:LIST]', error);
-    res.status(500).json({ error: 'Erreur serveur' });
-  }
-});
-
-/**
- * PUT /api/admin/contacts/:id
- * Mettre à jour le statut d'une demande.
- */
-router.put('/:id', async (req, res) => {
-  try {
-    const { status } = req.body;
-    const contact = await prisma.contactRequest.update({
-      where: { id: req.params.id },
-      data: { status },
-    });
-    res.json(contact);
-  } catch (error) {
-    console.error('[CONTACTS:UPDATE]', error);
-    res.status(500).json({ error: 'Erreur serveur' });
-  }
-});
-
-/**
- * DELETE /api/admin/contacts/:id
- */
-router.delete('/:id', async (req, res) => {
-  try {
-    await prisma.contactRequest.delete({ where: { id: req.params.id } });
-    res.json({ success: true });
-  } catch (error) {
-    console.error('[CONTACTS:DELETE]', error);
     res.status(500).json({ error: 'Erreur serveur' });
   }
 });

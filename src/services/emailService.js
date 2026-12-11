@@ -19,6 +19,11 @@ function getTransporter() {
 
 const FROM = () => process.env.SMTP_FROM || 'noreply@customapps.fr';
 
+function escapeHtml(value) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(value ?? '').replace(/[&<>"']/g, c => entities[c]);
+}
+
 /**
  * Envoie un email d'alerte d'expiration de licence.
  */
@@ -96,6 +101,11 @@ export async function sendContactNotification({ name, email, company, phone, mes
   const typeLabel = { info: 'Informations', demo: 'Démonstration', support: 'Support', other: 'Autre' }[type] || type || 'info';
   const subject = `[SmartSales] Nouvelle demande de contact — ${name}`;
 
+  // Tout ce qui vient du formulaire public est échappé avant d'entrer dans le HTML du mail
+  const safe = Object.fromEntries(
+    Object.entries({ typeLabel, name, email, company, phone, message }).map(([k, v]) => [k, escapeHtml(v)])
+  );
+
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
       <div style="background-color: #1E40AF; padding: 24px; border-radius: 8px 8px 0 0;">
@@ -106,30 +116,30 @@ export async function sendContactNotification({ name, email, company, phone, mes
         <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
           <tr style="background-color: #F9FAFB;">
             <td style="padding: 8px 12px; border: 1px solid #E5E7EB; font-weight: 600; width: 140px;">Type</td>
-            <td style="padding: 8px 12px; border: 1px solid #E5E7EB;">${typeLabel}</td>
+            <td style="padding: 8px 12px; border: 1px solid #E5E7EB;">${safe.typeLabel}</td>
           </tr>
           <tr>
             <td style="padding: 8px 12px; border: 1px solid #E5E7EB; font-weight: 600;">Nom</td>
-            <td style="padding: 8px 12px; border: 1px solid #E5E7EB;">${name}</td>
+            <td style="padding: 8px 12px; border: 1px solid #E5E7EB;">${safe.name}</td>
           </tr>
           <tr style="background-color: #F9FAFB;">
             <td style="padding: 8px 12px; border: 1px solid #E5E7EB; font-weight: 600;">Email</td>
-            <td style="padding: 8px 12px; border: 1px solid #E5E7EB;"><a href="mailto:${email}">${email}</a></td>
+            <td style="padding: 8px 12px; border: 1px solid #E5E7EB;"><a href="mailto:${safe.email}">${safe.email}</a></td>
           </tr>
           ${phone ? `
           <tr>
             <td style="padding: 8px 12px; border: 1px solid #E5E7EB; font-weight: 600;">Téléphone</td>
-            <td style="padding: 8px 12px; border: 1px solid #E5E7EB;">${phone}</td>
+            <td style="padding: 8px 12px; border: 1px solid #E5E7EB;">${safe.phone}</td>
           </tr>` : ''}
           ${company ? `
           <tr style="background-color: #F9FAFB;">
             <td style="padding: 8px 12px; border: 1px solid #E5E7EB; font-weight: 600;">Entreprise</td>
-            <td style="padding: 8px 12px; border: 1px solid #E5E7EB;">${company}</td>
+            <td style="padding: 8px 12px; border: 1px solid #E5E7EB;">${safe.company}</td>
           </tr>` : ''}
         </table>
         <div style="background-color: #F9FAFB; padding: 16px; border-radius: 6px; margin-top: 20px;">
           <div style="font-weight: 600; margin-bottom: 8px;">Message</div>
-          <div style="white-space: pre-wrap; color: #374151;">${message.replace(/</g, '&lt;')}</div>
+          <div style="white-space: pre-wrap; color: #374151;">${safe.message}</div>
         </div>
         <p style="color: #6B7280; font-size: 13px; margin-top: 20px;">
           Retrouvez cette demande dans le dashboard admin.

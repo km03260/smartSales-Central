@@ -13,6 +13,7 @@ import adminDeploymentsRouter from './routes/admin/deployments.js';
 import adminAnalyticsRouter from './routes/admin/analytics.js';
 import adminAppsRouter from './routes/admin/apps.js';
 import adminBlogRouter from './routes/admin/blog.js';
+import adminContactsRouter from './routes/admin/contacts.js';
 import adminAuth from './middleware/adminAuth.js';
 import { startCronJobs, checkExpiringLicenses } from './services/cronService.js';
 
@@ -24,6 +25,8 @@ const app = express();
 const PORT = process.env.PORT || 3500;
 
 // ─── Middleware global ──────────────────────────────────────────────────────
+// Derrière Traefik (+ nginx du site) : req.ip = IP du visiteur (dernière entrée de X-Forwarded-For)
+app.set('trust proxy', 1);
 app.use(cors());
 app.use(express.json());
 
@@ -51,7 +54,7 @@ app.use('/api/admin/deployments', adminAuth, adminDeploymentsRouter);
 app.use('/api/admin/apps', adminAuth, adminAppsRouter);
 app.use('/api/admin/blog', adminAuth, adminBlogRouter);
 app.use('/api/admin/analytics', adminAuth, adminAnalyticsRouter);
-app.use('/api/admin/contacts', adminAuth, contactRouter);
+app.use('/api/admin/contacts', adminAuth, adminContactsRouter);
 
 // ─── Déclenchement manuel des alertes (admin) ──────────────────────────────
 app.post('/api/admin/alerts/check', adminAuth, async (req, res) => {

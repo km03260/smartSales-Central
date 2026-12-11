@@ -93,22 +93,22 @@ import Base from '../layouts/Base.astro';
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label for="name" class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">Nom *</label>
-              <input type="text" id="name" name="name" required placeholder="Jean Dupont"
+              <input type="text" id="name" name="name" required maxlength="200" placeholder="Jean Dupont"
                 class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent focus:bg-white dark:focus:bg-gray-900 transition-all" />
             </div>
             <div>
               <label for="email" class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">Email *</label>
-              <input type="email" id="email" name="email" required placeholder="jean@entreprise.fr"
+              <input type="email" id="email" name="email" required maxlength="200" placeholder="jean@entreprise.fr"
                 class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent focus:bg-white dark:focus:bg-gray-900 transition-all" />
             </div>
             <div>
               <label for="company" class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">Entreprise</label>
-              <input type="text" id="company" name="company" placeholder="Mon Entreprise SAS"
+              <input type="text" id="company" name="company" maxlength="200" placeholder="Mon Entreprise SAS"
                 class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent focus:bg-white dark:focus:bg-gray-900 transition-all" />
             </div>
             <div>
               <label for="phone" class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">Téléphone *</label>
-              <input type="tel" id="phone" name="phone" required placeholder="06 12 34 56 78"
+              <input type="tel" id="phone" name="phone" required maxlength="50" placeholder="06 12 34 56 78"
                 class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent focus:bg-white dark:focus:bg-gray-900 transition-all" />
             </div>
           </div>
@@ -124,8 +124,14 @@ import Base from '../layouts/Base.astro';
 
           <div>
             <label for="message" class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">Message *</label>
-            <textarea id="message" name="message" rows="5" required placeholder="Décrivez votre besoin, le nombre de commerciaux, votre ERP actuel..."
+            <textarea id="message" name="message" rows="5" required maxlength="5000" placeholder="Décrivez votre besoin, le nombre de commerciaux, votre ERP actuel..."
               class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent focus:bg-white dark:focus:bg-gray-900 transition-all resize-none"></textarea>
+          </div>
+
+          <!-- Pot de miel anti-robots : hors écran et ignoré par les lecteurs d'écran, seuls les robots le remplissent -->
+          <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+            <label for="website">Ne pas remplir ce champ</label>
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
           </div>
 
           <button type="submit" id="submit-btn"
@@ -147,6 +153,11 @@ import Base from '../layouts/Base.astro';
   const msg = document.getElementById('form-message');
   const btn = document.getElementById('submit-btn');
 
+  function showError(text) {
+    msg.textContent = text || 'Une erreur est survenue. Veuillez réessayer ou nous contacter par email.';
+    msg.className = 'bg-red-50 text-red-700 px-4 py-3 rounded-xl text-sm font-medium border border-red-100';
+  }
+
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     btn.disabled = true;
@@ -160,6 +171,7 @@ import Base from '../layouts/Base.astro';
       phone: form.phone.value,
       type: form.type.value,
       message: form.message.value,
+      website: form.website.value,
     };
 
     try {
@@ -174,11 +186,12 @@ import Base from '../layouts/Base.astro';
         msg.className = 'bg-green-50 text-green-700 px-4 py-3 rounded-xl text-sm font-medium border border-green-100';
         form.reset();
       } else {
-        throw new Error('Erreur serveur');
+        // 400 (champ invalide) et 429 (trop de demandes) : l'API renvoie un message lisible
+        const body = await res.json().catch(() => ({}));
+        showError([400, 429].includes(res.status) && body.error);
       }
     } catch {
-      msg.textContent = 'Une erreur est survenue. Veuillez réessayer ou nous contacter par email.';
-      msg.className = 'bg-red-50 text-red-700 px-4 py-3 rounded-xl text-sm font-medium border border-red-100';
+      showError();
     } finally {
       btn.disabled = false;
       btn.textContent = 'Envoyer ma demande';
