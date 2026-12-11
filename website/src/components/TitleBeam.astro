@@ -39,11 +39,12 @@
   html.tb-done :is([data-title-beam], [data-beam-text]) { animation: none; }
   @keyframes tb-failsafe { to { clip-path: none; } }
   @keyframes tb-failsafe-show { to { visibility: visible; } }
+  /* Taille fixée en px par le script (innerWidth × innerHeight) : sur mobile, 100vh vaut la hauteur
+     SANS barre d'adresse, ce qui étirerait le dessin vers le bas par rapport au texte */
   .tb-canvas {
     position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
+    top: 0;
+    left: 0;
     z-index: 60;
     pointer-events: none;
   }
@@ -169,12 +170,26 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return finish(canvas);
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = innerWidth * dpr;
-    canvas.height = innerHeight * dpr;
-    ctx.scale(dpr, dpr);
+    // Le canevas épouse exactement la zone visible, en px CSS = coordonnées de getBoundingClientRect
+    let vw = 0;
+    let vh = 0;
+    const fit = () => {
+      vw = innerWidth;
+      vh = innerHeight;
+      canvas.width = Math.round(vw * dpr);
+      canvas.height = Math.round(vh * dpr);
+      canvas.style.width = `${vw}px`;
+      canvas.style.height = `${vh}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    fit();
 
+    // Sur mobile, la barre d'adresse qui se replie change seulement la hauteur : on réajuste le canevas.
+    // Si la largeur change, les lignes se recomposent : on arrête et on affiche tout.
     let aborted = false;
-    addEventListener('resize', () => { aborted = true; }, { once: true });
+    const startWidth = innerWidth;
+    const onResize = () => { if (innerWidth !== startWidth) aborted = true; else fit(); };
+    addEventListener('resize', onResize);
 
     const dark = root.classList.contains('dark');
     const core = dark ? '#fff7ed' : '#f59e0b';
@@ -270,7 +285,7 @@
         applyReveal(lines, offsets, rows, rows.length, 0);
       }
 
-      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ctx.clearRect(0, 0, vw, vh);
       ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
       ctx.lineCap = 'round';
 
@@ -348,7 +363,7 @@
       // Une erreur ne doit jamais laisser les textes masqués
       try { more = !aborted && draw(now); } catch { more = false; }
       if (more) requestAnimationFrame(frame);
-      else finish(canvas);
+      else { removeEventListener('resize', onResize); finish(canvas); }
     };
     requestAnimationFrame(frame);
   }
