@@ -101,8 +101,8 @@ const jsonLd = {
   <body class="bg-white dark:bg-[#0f172a] text-gray-900 dark:text-gray-200 antialiased" style="font-family: 'Inter', system-ui, sans-serif;">
     <!-- Header -->
     <header class="fixed top-0 left-0 right-0 z-50 glass border-b border-white/20 dark:border-white/10">
-      <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between" aria-label="Navigation principale">
-        <a href="/" class="flex items-center gap-2" aria-label="customApps - Accueil">
+      <nav class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3" aria-label="Navigation principale">
+        <a href="/" class="flex items-center gap-2 shrink-0" aria-label="customApps - Accueil">
           <img src="/logo.svg" alt="" width="32" height="32" class="w-8 h-8 block dark:hidden" />
           <img src="/logo-fond-sombre.svg" alt="" width="32" height="32" class="w-8 h-8 hidden dark:block" />
           <span class="ca-logotype text-xl text-gray-900 dark:text-white">custom<b>Apps</b></span>
@@ -126,8 +126,8 @@ const jsonLd = {
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
             </svg>
           </button>
-          <a href="/contact" class="bg-indigo-600 text-white px-5 py-2 rounded-full text-sm font-semibold hover:shadow-lg hover:shadow-indigo-500/25 transition-all duration-300 hover:-translate-y-0.5">
-            Demander une démo
+          <a href="/contact" class="bg-indigo-600 text-white px-4 sm:px-5 py-2 rounded-full text-sm font-semibold whitespace-nowrap hover:shadow-lg hover:shadow-indigo-500/25 transition-all duration-300 hover:-translate-y-0.5">
+            <span class="sm:hidden">Démo</span><span class="hidden sm:inline">Demander une démo</span>
           </a>
         </div>
       </nav>
