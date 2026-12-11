@@ -4,6 +4,22 @@
 /* Dark mode via classe .dark sur <html> (toggle manuel, cf. Base.astro) */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Indigo de la charte : 600 = #4F46E5 (principale), 400 = #818CF8 (principale sur fond sombre).
+   La palette OKLCH par défaut de Tailwind v4 s'en écarte, on reprend les valeurs exactes. */
+@theme {
+  --color-indigo-50: #eef2ff;
+  --color-indigo-100: #e0e7ff;
+  --color-indigo-200: #c7d2fe;
+  --color-indigo-300: #a5b4fc;
+  --color-indigo-400: #818cf8;
+  --color-indigo-500: #6366f1;
+  --color-indigo-600: #4f46e5;
+  --color-indigo-700: #4338ca;
+  --color-indigo-800: #3730a3;
+  --color-indigo-900: #312e81;
+  --color-indigo-950: #1e1b4b;
+}
+
 /* ─── Animations ───────────────────────────────────────────────────────── */
 @keyframes fade-in-up {
   from { opacity: 0; transform: translateY(30px); }
@@ -112,9 +128,18 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+/* ─── Logotype (charte : branding/logo/charte-graphique.md) ─────────────── */
+.ca-logotype { font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 400; letter-spacing: -0.03em; }
+.ca-logotype b { font-weight: 700; }
+
+/* Titres : Space Grotesk Bold (charte). En @layer base pour que les utilitaires (tracking-*) gardent la main. */
+@layer base {
+  h1, h2, h3 { font-family: 'Space Grotesk', system-ui, sans-serif; letter-spacing: -0.02em; }
+}
+
 /* ─── Gradient text ────────────────────────────────────────────────────── */
 .text-gradient {
-  background: linear-gradient(135deg, #2563eb, #7c3aed, #2563eb);
+  background: linear-gradient(135deg, #4f46e5, #6366f1, #4f46e5);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -230,6 +255,17 @@
 /* Idem pour group-hover (titres d'articles blog qui deviennent bleus au survol) */
 .dark [class*="group"]:hover .group-hover\:text-blue-600 { color: var(--color-blue-400); }
 
+/* Indigo (couleur principale de la charte) : mêmes règles, indigo-400 = #818CF8 « indigo clair » */
+.dark :not([class*="bg-indigo-"]).text-indigo-600,
+.dark :not([class*="bg-indigo-"]) .text-indigo-600  { color: var(--color-indigo-400); }
+.dark :not([class*="bg-indigo-"]).text-indigo-700,
+.dark :not([class*="bg-indigo-"]) .text-indigo-700  { color: var(--color-indigo-300); }
+.dark :not([class*="bg-indigo-"]).hover\:text-indigo-600:hover,
+.dark :not([class*="bg-indigo-"]) .hover\:text-indigo-600:hover  { color: var(--color-indigo-400); }
+.dark :not([class*="bg-indigo-"]).hover\:text-indigo-700:hover,
+.dark :not([class*="bg-indigo-"]) .hover\:text-indigo-700:hover  { color: var(--color-indigo-300); }
+.dark [class*="group"]:hover .group-hover\:text-indigo-600 { color: var(--color-indigo-400); }
+
 /* ─── Phone mockup frame ──────────────────────────────────────────────── */
 .phone-frame {
   position: relative;
@@ -315,7 +351,7 @@ html.dark body {
 }
 /* Gradient text ajusté en dark (meilleur contraste) */
 html.dark .text-gradient {
-  background: linear-gradient(135deg, #60a5fa, #c084fc, #60a5fa);
+  background: linear-gradient(135deg, #818cf8, #a5b4fc, #818cf8);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   background-clip: text;

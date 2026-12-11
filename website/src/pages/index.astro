@@ -62,8 +62,8 @@ try {
 }
 
 const COLOR_CLASSES = {
-  blue:    { from: 'from-blue-500',    to: 'to-blue-600',    fromDark: 'from-blue-600',    toDark: 'to-violet-600',   text: 'text-blue-600',    bg: 'bg-blue-50',    mesh: 'from-blue-100/40' },
-  violet:  { from: 'from-violet-500',  to: 'to-violet-600',  fromDark: 'from-violet-600',  toDark: 'to-pink-600',     text: 'text-violet-600',  bg: 'bg-violet-50',  mesh: 'from-violet-100/40' },
+  blue:    { from: 'from-indigo-500',    to: 'to-indigo-600',    fromDark: 'from-indigo-600',    toDark: 'to-indigo-600',   text: 'text-indigo-600',    bg: 'bg-indigo-50',    mesh: 'from-indigo-100/40' },
+  violet:  { from: 'from-indigo-500',  to: 'to-indigo-600',  fromDark: 'from-indigo-600',  toDark: 'to-pink-600',     text: 'text-indigo-600',  bg: 'bg-indigo-50',  mesh: 'from-indigo-100/40' },
   emerald: { from: 'from-emerald-500', to: 'to-emerald-600', fromDark: 'from-emerald-600', toDark: 'to-teal-600',     text: 'text-emerald-600', bg: 'bg-emerald-50', mesh: 'from-emerald-100/40' },
   orange:  { from: 'from-orange-500',  to: 'to-orange-600',  fromDark: 'from-orange-600',  toDark: 'to-pink-600',     text: 'text-orange-600',  bg: 'bg-orange-50',  mesh: 'from-orange-100/40' },
 };
@@ -86,17 +86,17 @@ const MOCKUP_VARIANT = {
   <section class="relative overflow-hidden bg-noise">
     <!-- Aurora gradient background -->
     <div class="absolute inset-0 -z-10 bg-mesh">
-      <div class="absolute top-10 -left-40 w-[500px] h-[500px] bg-gradient-to-br from-blue-200/40 via-violet-100/40 to-transparent rounded-full blur-3xl animate-aurora"></div>
-      <div class="absolute top-40 right-0 w-[600px] h-[500px] bg-gradient-to-bl from-pink-100/40 via-violet-100/30 to-transparent rounded-full blur-3xl animate-aurora" style="animation-delay: -6s"></div>
+      <div class="absolute top-10 -left-40 w-[500px] h-[500px] bg-gradient-to-br from-indigo-200/40 via-indigo-100/40 to-transparent rounded-full blur-3xl animate-aurora"></div>
+      <div class="absolute top-40 right-0 w-[600px] h-[500px] bg-gradient-to-bl from-pink-100/40 via-indigo-100/30 to-transparent rounded-full blur-3xl animate-aurora" style="animation-delay: -6s"></div>
     </div>
 
     <div class="max-w-7xl mx-auto px-6 pt-16 md:pt-24 pb-12 grid md:grid-cols-2 gap-12 items-center">
       <!-- Texte -->
       <div>
-        <div class="animate-fade-in-up inline-flex items-center gap-2 glass-strong text-blue-700 px-4 py-1.5 rounded-full text-sm font-medium mb-8">
+        <div class="animate-fade-in-up inline-flex items-center gap-2 glass-strong text-indigo-700 px-4 py-1.5 rounded-full text-sm font-medium mb-8">
           <span class="relative flex h-2 w-2">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-60"></span>
-            <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-60"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
           </span>
           Compatible WaveSoft ERP · Mode hors-ligne
         </div>
@@ -137,7 +137,7 @@ const MOCKUP_VARIANT = {
 
       <!-- Phone mockup -->
       <div class="relative flex justify-center items-center animate-scale-in delay-200">
-        <div class="absolute inset-0 bg-gradient-to-br from-blue-200/30 via-violet-200/30 to-pink-200/30 rounded-full blur-3xl"></div>
+        <div class="absolute inset-0 bg-gradient-to-br from-indigo-200/30 via-indigo-200/30 to-pink-200/30 rounded-full blur-3xl"></div>
         <div class="relative">
           <PhoneMockup variant="sales" />
         </div>
@@ -170,7 +170,7 @@ const MOCKUP_VARIANT = {
 
     <div class="max-w-7xl mx-auto px-6">
       <div class="reveal text-center mb-16">
-        <span class="inline-block text-sm font-semibold text-blue-600 mb-3 uppercase tracking-wider">La suite customApps</span>
+        <span class="inline-block text-sm font-semibold text-indigo-600 mb-3 uppercase tracking-wider">La suite customApps</span>
         <h2 class="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-gray-100 mb-4 tracking-tight">
           Une application par métier,<br/>
           <span class="font-display-italic text-gray-500 dark:text-gray-300">un ERP unique.</span>
@@ -232,10 +232,10 @@ const MOCKUP_VARIANT = {
   </section>
 
   <!-- Comment ça marche -->
-  <section class="relative py-28 bg-gradient-to-br from-gray-50 via-white to-blue-50/30 dark:from-gray-950 dark:via-gray-900 dark:to-blue-950/40 overflow-hidden">
+  <section class="relative py-28 bg-gradient-to-br from-gray-50 via-white to-indigo-50/30 dark:from-gray-950 dark:via-gray-900 dark:to-indigo-950/40 overflow-hidden">
     <div class="max-w-6xl mx-auto px-6">
       <div class="reveal text-center mb-16">
-        <span class="inline-block text-sm font-semibold text-blue-600 mb-3 uppercase tracking-wider">Simple</span>
+        <span class="inline-block text-sm font-semibold text-indigo-600 mb-3 uppercase tracking-wider">Simple</span>
         <h2 class="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-gray-100 mb-4 tracking-tight">
           Trois étapes<br/>
           <span class="font-display-italic text-gray-500 dark:text-gray-300">pour démarrer.</span>
@@ -265,7 +265,7 @@ const MOCKUP_VARIANT = {
               <circle cx="170" cy="75" r="12" fill="#10b981" stroke="#fff" stroke-width="3"/>
               <path d="M164,75 L168,79 L176,71" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <div class="absolute -top-2 -right-2 inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-blue-600 to-violet-600 rounded-2xl text-white text-xl font-extrabold shadow-xl shadow-blue-500/30">1</div>
+            <div class="absolute -top-2 -right-2 inline-flex items-center justify-center w-12 h-12 bg-indigo-600 rounded-2xl text-white text-xl font-extrabold shadow-xl shadow-indigo-500/30">1</div>
           </div>
           <h3 class="font-bold text-gray-900 dark:text-gray-100 mb-2 text-xl">Choisissez vos apps</h3>
           <p class="text-sm text-gray-500 dark:text-gray-300 leading-relaxed max-w-xs mx-auto">Selon vos besoins terrain : ventes, achats, expéditions ou gestion documentaire.</p>
@@ -316,7 +316,7 @@ const MOCKUP_VARIANT = {
                 <path d="M-6,-2 L-2,2 L6,-6" stroke="#10b981" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
               </g>
             </svg>
-            <div class="absolute -top-2 -right-2 inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-blue-600 to-violet-600 rounded-2xl text-white text-xl font-extrabold shadow-xl shadow-blue-500/30">2</div>
+            <div class="absolute -top-2 -right-2 inline-flex items-center justify-center w-12 h-12 bg-indigo-600 rounded-2xl text-white text-xl font-extrabold shadow-xl shadow-indigo-500/30">2</div>
           </div>
           <h3 class="font-bold text-gray-900 dark:text-gray-100 mb-2 text-xl">Connectez WaveSoft</h3>
           <p class="text-sm text-gray-500 dark:text-gray-300 leading-relaxed max-w-xs mx-auto">Notre SyncService sécurisé ponte vos apps mobiles avec votre ERP existant.</p>
@@ -362,7 +362,7 @@ const MOCKUP_VARIANT = {
                 <path d="M -5,20 L -15,25"/>
               </g>
             </svg>
-            <div class="absolute -top-2 -right-2 inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-blue-600 to-violet-600 rounded-2xl text-white text-xl font-extrabold shadow-xl shadow-blue-500/30">3</div>
+            <div class="absolute -top-2 -right-2 inline-flex items-center justify-center w-12 h-12 bg-indigo-600 rounded-2xl text-white text-xl font-extrabold shadow-xl shadow-indigo-500/30">3</div>
           </div>
           <h3 class="font-bold text-gray-900 dark:text-gray-100 mb-2 text-xl">Déployez sur le terrain</h3>
           <p class="text-sm text-gray-500 dark:text-gray-300 leading-relaxed max-w-xs mx-auto">Vos équipes installent via QR code et travaillent immédiatement, même sans réseau.</p>
@@ -412,7 +412,7 @@ const MOCKUP_VARIANT = {
   <section class="py-28 bg-gradient-to-br from-white to-gray-50/50 dark:from-gray-900 dark:to-gray-950">
     <div class="max-w-4xl mx-auto px-6">
       <div class="reveal text-center mb-12">
-        <span class="inline-block text-sm font-semibold text-blue-600 mb-3 uppercase tracking-wider">Questions fréquentes</span>
+        <span class="inline-block text-sm font-semibold text-indigo-600 mb-3 uppercase tracking-wider">Questions fréquentes</span>
         <h2 class="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-gray-100 mb-4 tracking-tight">
           Tout ce que vous<br/>
           <span class="font-display-italic text-gray-500 dark:text-gray-300">voulez savoir.</span>
@@ -438,7 +438,7 @@ const MOCKUP_VARIANT = {
       <div class="text-center mt-10">
         <p class="text-sm text-gray-500 dark:text-gray-300">
           Une autre question ?
-          <a href="/contact" class="font-semibold text-blue-600 hover:text-blue-700 transition-colors ml-1">Contactez-nous</a>
+          <a href="/contact" class="font-semibold text-indigo-600 hover:text-indigo-700 transition-colors ml-1">Contactez-nous</a>
         </p>
       </div>
     </div>
@@ -451,15 +451,15 @@ const MOCKUP_VARIANT = {
     <div class="max-w-5xl mx-auto px-6">
       <div class="reveal-scale relative overflow-hidden bg-gray-900 rounded-3xl p-12 md:p-20 text-center bg-noise">
         <div class="absolute inset-0 -z-10">
-          <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-br from-blue-500/30 via-violet-500/20 to-transparent rounded-full blur-3xl animate-aurora"></div>
-          <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-gradient-to-tr from-pink-500/20 via-purple-500/20 to-transparent rounded-full blur-3xl animate-aurora" style="animation-delay: -8s"></div>
+          <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-br from-indigo-500/30 via-indigo-500/20 to-transparent rounded-full blur-3xl animate-aurora"></div>
+          <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-gradient-to-tr from-pink-500/20 via-indigo-500/20 to-transparent rounded-full blur-3xl animate-aurora" style="animation-delay: -8s"></div>
         </div>
 
         <div class="relative z-10">
-          <span class="inline-block text-sm font-semibold text-blue-300 mb-3 uppercase tracking-wider">Démarrez aujourd'hui</span>
+          <span class="inline-block text-sm font-semibold text-indigo-300 mb-3 uppercase tracking-wider">Démarrez aujourd'hui</span>
           <h2 class="text-4xl md:text-6xl font-extrabold text-white mb-6 tracking-tight leading-[1.1]">
             Prêt à digitaliser<br/>
-            <span class="font-display-italic bg-gradient-to-r from-blue-300 to-pink-300 bg-clip-text text-transparent">vos équipes terrain ?</span>
+            <span class="font-display-italic bg-gradient-to-r from-indigo-300 to-indigo-200 bg-clip-text text-transparent">vos équipes terrain ?</span>
           </h2>
           <p class="text-lg text-white/70 mb-10 max-w-xl mx-auto">
             Demandez une démonstration gratuite. On revient vers vous sous 24 h avec un devis personnalisé.

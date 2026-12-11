@@ -1,1 +1,5 @@
 @import "tailwindcss";
+
+/* Logotype (charte : branding/logo/charte-graphique.md) */
+.ca-logotype { font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 400; letter-spacing: -0.03em; }
+.ca-logotype b { font-weight: 700; }

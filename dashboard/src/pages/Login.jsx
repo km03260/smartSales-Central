@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import { api } from '../lib/api';
-import { KeyRound, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -33,10 +33,8 @@ export default function Login() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-100 rounded-xl mb-4">
-            <KeyRound className="text-blue-600" size={24} />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900">customApps Admin</h1>
+          <img src="/logo.svg" alt="" className="w-12 h-12 mx-auto mb-4" />
+          <h1 className="text-2xl text-gray-900"><span className="ca-logotype">custom<b>Apps</b></span> <span className="font-bold">Admin</span></h1>
           <p className="text-gray-500 text-sm mt-1">Connectez-vous pour accéder au dashboard</p>
         </div>
 

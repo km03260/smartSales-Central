@@ -67,7 +67,10 @@ export default function Layout() {
         >
           <Menu size={20} />
         </button>
-        <h1 className="text-lg font-bold text-gray-900">customApps</h1>
+        <div className="flex items-center gap-2">
+          <img src="/logo.svg" alt="" className="w-7 h-7" />
+          <h1 className="ca-logotype text-lg text-gray-900">custom<b>Apps</b></h1>
+        </div>
         {badges.contactsUnread > 0 ? (
           <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-red-500 text-white text-xs font-semibold">
             {badges.contactsUnread > 99 ? '99+' : badges.contactsUnread}
@@ -93,9 +96,12 @@ export default function Layout() {
         }`}
       >
         <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-bold text-gray-900">customApps</h1>
-            <p className="text-sm text-gray-500">Administration</p>
+          <div className="flex items-center gap-2">
+            <img src="/logo.svg" alt="" className="w-8 h-8" />
+            <div>
+              <h1 className="ca-logotype text-xl text-gray-900">custom<b>Apps</b></h1>
+              <p className="text-sm text-gray-500">Administration</p>
+            </div>
           </div>
           <button
             type="button"

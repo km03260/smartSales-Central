@@ -94,7 +94,7 @@ const blogPostingSchema = {
     "@type": "Organization",
     "name": "customApps",
     "url": "https://customapps.fr",
-    "logo": { "@type": "ImageObject", "url": "https://customapps.fr/og-default.png" },
+    "logo": { "@type": "ImageObject", "url": "https://customapps.fr/logo-512.png" },
   },
   "mainEntityOfPage": { "@type": "WebPage", "@id": canonicalUrl },
 };
@@ -116,7 +116,7 @@ const breadcrumbSchema = {
 
   <article class="relative overflow-hidden">
     <div class="absolute inset-0 -z-10">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-br from-blue-100/40 via-violet-100/30 to-transparent rounded-full blur-3xl"></div>
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-br from-indigo-100/40 via-indigo-100/30 to-transparent rounded-full blur-3xl"></div>
     </div>
 
     <header class="max-w-3xl mx-auto px-6 pt-12 md:pt-16 pb-8">
@@ -145,7 +145,7 @@ const breadcrumbSchema = {
       </p>
 
       <div class="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-300">
-        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-violet-600 flex items-center justify-center text-white font-bold text-sm">
+        <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">
           {post.author?.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase() || 'CA'}
         </div>
         <span>Par <strong class="text-gray-900 dark:text-gray-100 font-semibold">{post.author || 'Équipe customApps'}</strong></span>
@@ -154,7 +154,7 @@ const breadcrumbSchema = {
 
     {post.coverImage && (
       <div class="max-w-5xl mx-auto px-6 py-8">
-        <div class="relative rounded-3xl overflow-hidden shadow-2xl shadow-blue-500/10 bg-gray-100 dark:bg-gray-800 aspect-[1200/630]">
+        <div class="relative rounded-3xl overflow-hidden shadow-2xl shadow-indigo-500/10 bg-gray-100 dark:bg-gray-800 aspect-[1200/630]">
           <img src={post.coverImage} alt={`Illustration — ${post.title}`} class="absolute inset-0 w-full h-full object-cover" />
         </div>
       </div>
@@ -166,16 +166,16 @@ const breadcrumbSchema = {
                   prose-h2:text-3xl prose-h2:mt-12 prose-h2:mb-4
                   prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3
                   prose-p:text-gray-700 dark:prose-p:text-gray-400 prose-p:leading-relaxed
-                  prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-a:font-semibold prose-a:no-underline hover:prose-a:underline
+                  prose-a:text-indigo-600 dark:prose-a:text-indigo-400 prose-a:font-semibold prose-a:no-underline hover:prose-a:underline
                   prose-strong:text-gray-900 dark:prose-strong:text-gray-300
                   prose-em:text-gray-900 dark:prose-em:text-gray-300
-                  prose-blockquote:border-l-blue-500 prose-blockquote:bg-blue-50/50 dark:prose-blockquote:bg-blue-900/20 dark:prose-blockquote:text-gray-400 prose-blockquote:py-1 prose-blockquote:px-4 prose-blockquote:rounded-r-lg prose-blockquote:not-italic
-                  prose-code:text-blue-600 dark:prose-code:text-blue-300 prose-code:bg-blue-50 dark:prose-code:bg-blue-900/30 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:font-mono prose-code:text-sm prose-code:font-medium prose-code:before:hidden prose-code:after:hidden
+                  prose-blockquote:border-l-indigo-500 prose-blockquote:bg-indigo-50/50 dark:prose-blockquote:bg-indigo-900/20 dark:prose-blockquote:text-gray-400 prose-blockquote:py-1 prose-blockquote:px-4 prose-blockquote:rounded-r-lg prose-blockquote:not-italic
+                  prose-code:text-indigo-600 dark:prose-code:text-indigo-300 prose-code:bg-indigo-50 dark:prose-code:bg-indigo-900/30 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:font-mono prose-code:text-sm prose-code:font-medium prose-code:before:hidden prose-code:after:hidden
                   prose-table:text-sm
                   prose-th:bg-gray-50 dark:prose-th:bg-gray-800 dark:prose-th:text-gray-300 prose-th:font-semibold
                   prose-td:text-gray-700 dark:prose-td:text-gray-400
                   prose-ul:my-4 prose-li:text-gray-700 dark:prose-li:text-gray-400 prose-li:my-1
-                  prose-li:marker:text-blue-500 dark:prose-li:marker:text-blue-400
+                  prose-li:marker:text-indigo-500 dark:prose-li:marker:text-indigo-400
                   prose-hr:border-gray-200 dark:prose-hr:border-gray-700" set:html={renderedHtml}></div>
     </div>
 
@@ -213,7 +213,7 @@ const breadcrumbSchema = {
                   </span>
                   <time class="text-xs text-gray-400 dark:text-gray-400" datetime={new Date(p.publishedAt).toISOString()}>{dateFormat(p.publishedAt)}</time>
                 </div>
-                <h3 class="font-bold text-gray-900 dark:text-gray-100 text-lg tracking-tight mb-2 group-hover:text-blue-600 transition-colors line-clamp-2">
+                <h3 class="font-bold text-gray-900 dark:text-gray-100 text-lg tracking-tight mb-2 group-hover:text-indigo-600 transition-colors line-clamp-2">
                   {p.title}
                 </h3>
                 <p class="text-sm text-gray-500 dark:text-gray-300 leading-relaxed line-clamp-2">
@@ -233,7 +233,7 @@ const breadcrumbSchema = {
         Envie d'équiper <span class="font-display-italic text-gray-500 dark:text-gray-300">vos équipes terrain</span> ?
       </h2>
       <p class="text-lg text-gray-500 dark:text-gray-300 mb-8">Demandez une démonstration gratuite de la suite customApps.</p>
-      <a href="/contact" class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-violet-600 text-white px-8 py-3.5 rounded-full font-semibold hover:shadow-xl hover:shadow-blue-500/25 transition-all duration-300 hover:-translate-y-0.5">
+      <a href="/contact" class="inline-flex items-center gap-2 bg-indigo-600 text-white px-8 py-3.5 rounded-full font-semibold hover:shadow-xl hover:shadow-indigo-500/25 transition-all duration-300 hover:-translate-y-0.5">
         Demander une démo
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
       </a>
