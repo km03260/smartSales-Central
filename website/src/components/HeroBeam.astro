@@ -189,27 +189,29 @@
     opacity: 0;
     animation: hb-land 0.9s ease-out 2.65s both, hb-breathe 4s ease-in-out 3.6s infinite;
   }
+  /* Les liserés restent sur les parties droites du bord (coins arrondis de 42px exclus) ;
+     drop-shadow suit le dégradé, là où box-shadow débordait aux extrémités */
   .hb-edge-top {
     position: absolute;
     top: 0;
-    right: 38px;
-    width: 300px;
+    right: 42px;
+    width: 220px;
     height: 2px;
     transform: translateY(-50%);
     background: linear-gradient(to left, transparent, var(--hb-flash) 12%, var(--hb-halo) 45%, transparent);
-    box-shadow: 0 0 14px 2px var(--hb-halo);
+    filter: drop-shadow(0 0 5px var(--hb-halo));
     opacity: 0;
     animation: hb-land 0.9s ease-out 2.7s both;
   }
   .hb-edge-side {
     position: absolute;
-    top: 36px;
+    top: 42px;
     right: 0;
     width: 2px;
     height: 320px;
     transform: translateX(50%);
     background: linear-gradient(to bottom, var(--hb-flash), var(--hb-halo) 30%, transparent);
-    box-shadow: 0 0 14px 2px var(--hb-haze);
+    filter: drop-shadow(0 0 5px var(--hb-halo));
     opacity: 0;
     animation: hb-land 0.9s ease-out 2.8s both;
   }
