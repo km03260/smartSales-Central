@@ -2,42 +2,133 @@
 /**
  * Mise en scène du téléphone du hero : un faisceau de lumière descend jusqu'en bas du téléphone
  * (encore invisible), puis remonte en le dévoilant de bas en haut, et se pose sur son bord supérieur.
+ * Une fois posé, la lumière s'écoule en continu (trame de points, impulsions, filets courbes)
+ * et un reflet irisé descend le long du bord droit.
  * Usage : <HeroBeam><PhoneMockup … /></HeroBeam>
  * Le flottement est porté par la scène entière pour que la lumière reste collée au téléphone.
  * Sur mobile (< md) et en mouvement réduit, le téléphone s'affiche directement.
  */
+
+// Filets de lumière qui s'incurvent en touchant le bord (repère : point d'impact en 0,0)
+const CURVES = [
+  { d: 'M -16 -200 C -16 -60, -46 -10, -200 -5', side: 'l', delay: 0 },
+  { d: 'M -28 -150 C -28 -45, -70 -12, -260 -8', side: 'l', delay: -0.7 },
+  { d: 'M -10 -110 C -10 -30, -24 -8, -120 -3', side: 'l', delay: -1.3 },
+  { d: 'M 16 -180 C 16 -50, 40 -10, 130 -5', side: 'r', delay: -0.4 },
+  { d: 'M 26 -120 C 26 -35, 56 -10, 170 -8', side: 'r', delay: -1.1 },
+];
 ---
 
 <div class="hb-stage animate-float">
+  <!-- Derrière le téléphone : halo dans l'air, filets courbes, reflet irisé -->
+  <div class="hb-back hidden md:block" aria-hidden="true">
+    <div class="hb-bloom"></div>
+    <svg class="hb-curves" width="1" height="1">
+      <defs>
+        <linearGradient id="hb-grad-l" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-opacity="0" />
+          <stop offset="0.35" stop-opacity="1" />
+          <stop offset="1" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="hb-grad-r" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-opacity="0" />
+          <stop offset="0.35" stop-opacity="1" />
+          <stop offset="1" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      {CURVES.map(c => <path class="hb-curve" d={c.d} stroke={`url(#hb-grad-${c.side})`} />)}
+      {CURVES.map(c => (
+        <path class="hb-curve-flow" d={c.d} pathLength="100" stroke={`url(#hb-grad-${c.side})`} style={`animation-delay: ${c.delay}s`} />
+      ))}
+    </svg>
+    <div class="hb-prism">
+      <div class="hb-prism-base"></div>
+      <div class="hb-prism-flow"></div>
+    </div>
+  </div>
+
   <div class="hb-reveal">
     <slot />
   </div>
+
+  <!-- Devant le téléphone : le faisceau, le scan du dévoilement, l'impact sur le bord -->
   <div class="hb hidden md:block" aria-hidden="true">
     <div class="hb-beam">
-      <div class="hb-haze"></div>
+      <div class="hb-glow"></div>
+      <div class="hb-dots"><div class="hb-dots-tex"></div></div>
       <div class="hb-halo"></div>
+      <div class="hb-column"></div>
+      <div class="hb-pulse"><div class="hb-pulse-tex"></div></div>
       <div class="hb-core"></div>
-      <div class="hb-spark"></div>
     </div>
     <div class="hb-floor"></div>
     <div class="hb-scan"></div>
     <div class="hb-wash-box"><div class="hb-wash"></div></div>
-    <div class="hb-bloom"></div>
     <div class="hb-impact"></div>
     <div class="hb-edge-top"></div>
-    <div class="hb-edge-side"></div>
   </div>
 </div>
 
 <style>
   /*
    * Chronologie (s) : descente 0.4 → 1.4 · flash au sol 1.3 · remontée + dévoilement 1.45 → 2.75
-   * · impact sur le bord haut 2.6 → · éclats le long du faisceau dès 3.4
+   * · arrivée sur le bord haut 2.6 → · ensuite, écoulement continu.
    * La remontée du faisceau, la ligne de scan et le dévoilement partagent durée, délai et courbe.
+   * Les écoulements animent uniquement des transform / stroke-dashoffset (pas de repeinture lourde).
    */
-  .hb-stage { position: relative; }
+  .hb-stage {
+    position: relative;
+    /* Repère : la scène couvre exactement le téléphone ; le faisceau tombe à 64px du bord droit */
+    --hb-x: calc(100% - 64px);
+    --hb-core: #4f46e5;
+    --hb-col: rgba(99, 102, 241, 0.35);
+    --hb-halo: rgba(129, 140, 248, 0.6);
+    --hb-halo-2: rgba(129, 140, 248, 0.2);
+    --hb-glow-1: rgba(139, 92, 246, 0.3);
+    --hb-glow-2: rgba(129, 140, 248, 0.14);
+    --hb-haze: rgba(129, 140, 248, 0.22);
+    --hb-flash: rgba(99, 102, 241, 0.9);
+    --hb-hot: rgba(99, 102, 241, 0.85);
+    --hb-dot: rgba(79, 70, 229, 0.4);
+    --hb-pulse: rgba(255, 255, 255, 0.85);
+    --hb-curve: #818cf8;
+    --hb-curve-op: 0.3;
+    --hb-p1: #8b5cf6;
+    --hb-p2: #e879f9;
+    --hb-p3: #22d3ee;
+    --hb-p4: #818cf8;
+  }
+  :global(.dark) .hb-stage {
+    --hb-core: #ffffff;
+    --hb-col: rgba(255, 255, 255, 0.7);
+    --hb-halo: rgba(196, 181, 253, 0.85);
+    --hb-halo-2: rgba(167, 139, 250, 0.3);
+    --hb-glow-1: rgba(167, 139, 250, 0.7);
+    --hb-glow-2: rgba(129, 140, 248, 0.28);
+    --hb-haze: rgba(129, 140, 248, 0.3);
+    --hb-flash: rgba(255, 255, 255, 0.95);
+    --hb-hot: rgba(255, 255, 255, 0.95);
+    --hb-dot: rgba(221, 214, 254, 0.6);
+    --hb-pulse: rgba(255, 255, 255, 0.9);
+    --hb-curve: #ffffff;
+    --hb-curve-op: 0.45;
+    --hb-p1: #a78bfa;
+    --hb-p2: #f0abfc;
+    --hb-p3: #67e8f9;
+    --hb-p4: #a5b4fc;
+  }
   /* Le téléphone ne flotte plus seul : c'est la scène qui flotte */
   .hb-stage :global(.animate-float) { animation: none; }
+
+  .hb-back, .hb {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hb-back { z-index: 0; }
+  .hb-reveal { position: relative; z-index: 1; }
+  .hb { z-index: 20; }
+  :global(.dark) .hb > * { mix-blend-mode: screen; }
 
   @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
     .hb-reveal { animation: hb-reveal 1.3s cubic-bezier(0.55, 0, 0.3, 1) 1.45s backwards; }
@@ -48,27 +139,8 @@
     to   { clip-path: polygon(-30% 0%, 130% 0%, 130% 130%, -30% 130%); }
   }
 
-  /* Repère : la boîte couvre exactement le téléphone ; le faisceau tombe à 64px du bord droit */
-  .hb {
-    position: absolute;
-    inset: 0;
-    z-index: 20;
-    pointer-events: none;
-    --hb-x: calc(100% - 64px);
-    --hb-core: #4f46e5;
-    --hb-halo: rgba(129, 140, 248, 0.55);
-    --hb-haze: rgba(129, 140, 248, 0.22);
-    --hb-flash: rgba(99, 102, 241, 0.9);
-  }
-  :global(.dark) .hb {
-    --hb-core: #ffffff;
-    --hb-halo: rgba(165, 180, 252, 0.75);
-    --hb-haze: rgba(129, 140, 248, 0.3);
-    --hb-flash: rgba(255, 255, 255, 0.95);
-  }
-  :global(.dark) .hb > * { mix-blend-mode: screen; }
-
-  /* Le faisceau part de 600px au-dessus du téléphone ; sa hauteur fixe où se trouve sa pointe */
+  /* ---------- Le faisceau ---------- */
+  /* Il part de 600px au-dessus du téléphone ; sa hauteur fixe où se trouve sa pointe */
   .hb-beam {
     position: absolute;
     left: var(--hb-x);
@@ -79,35 +151,81 @@
       hb-descend 1s cubic-bezier(0.4, 0, 0.2, 1) 0.4s both,
       hb-rise 1.3s cubic-bezier(0.55, 0, 0.3, 1) 1.45s forwards;
   }
-  .hb-beam > div { position: absolute; bottom: 0; top: 0; transform: translateX(-50%); }
-  /* Cône de lumière : ellipse ancrée en bas, donc plus large près de la pointe */
-  .hb-haze {
-    width: 280px;
-    background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--hb-halo), var(--hb-haze) 35%, transparent 70%);
-    filter: blur(14px);
+  .hb-beam > div { position: absolute; top: 0; bottom: 0; left: 0; transform: translateX(-50%); }
+
+  /* Lueur large en cône, plus intense près de la pointe */
+  .hb-glow {
+    width: 440px;
+    background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--hb-glow-1) 0%, var(--hb-glow-2) 38%, transparent 72%);
+    filter: blur(12px);
+  }
+  /* Trame de points qui s'écoule vers le bas, modulée par des bandes irrégulières */
+  .hb-dots {
+    width: 300px;
+    overflow: hidden;
+    /* Cône + fondu sur les 24 derniers px : pas d'arête nette à la pointe pendant la descente */
+    -webkit-mask-image:
+      radial-gradient(ellipse 50% 100% at 50% 100%, #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 72%),
+      linear-gradient(to top, transparent 0, #000 24px);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      radial-gradient(ellipse 50% 100% at 50% 100%, #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 72%),
+      linear-gradient(to top, transparent 0, #000 24px);
+    mask-composite: intersect;
+  }
+  .hb-dots-tex {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1008px; /* ppcm des périodes 72 et 112, multiple de la trame de 4px : boucle sans saut */
+    bottom: 0;
+    background-image: radial-gradient(circle at 2px 2px, var(--hb-dot) 0.8px, transparent 1.4px);
+    background-size: 4px 4px;
+    -webkit-mask-image:
+      repeating-linear-gradient(to bottom, transparent 0, #000 32px, transparent 72px),
+      repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.6) 0, transparent 52px, rgba(0, 0, 0, 0.6) 112px);
+    mask-image:
+      repeating-linear-gradient(to bottom, transparent 0, #000 32px, transparent 72px),
+      repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.6) 0, transparent 52px, rgba(0, 0, 0, 0.6) 112px);
+    animation: hb-flow-dots 10s linear infinite;
   }
   .hb-halo {
-    width: 16px;
-    background: linear-gradient(to bottom, transparent, var(--hb-halo) 40%, var(--hb-flash));
+    width: 70px;
+    background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--hb-halo) 0%, var(--hb-halo-2) 45%, transparent 75%);
     filter: blur(6px);
   }
-  .hb-core {
-    width: 2px;
-    background: linear-gradient(to bottom, transparent, var(--hb-core) 35%, var(--hb-core));
+  /* Colonne de lumière autour du cœur */
+  .hb-column {
+    width: 26px;
+    background: linear-gradient(to right, transparent, var(--hb-col) 30%, var(--hb-col) 70%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
+    mask-image: linear-gradient(to bottom, transparent, #000 45%);
+    filter: blur(3px);
   }
-  /* Éclat qui glisse le long du faisceau, du haut vers l'impact */
-  .hb-spark {
-    width: 4px;
-    height: 120px;
-    top: auto !important;
-    background: linear-gradient(to bottom, transparent, var(--hb-flash));
-    border-radius: 9999px;
+  /* Impulsions qui dévalent le faisceau */
+  .hb-pulse {
+    width: 28px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 35%, #000 65%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 35%, #000 65%, transparent);
+    filter: blur(2px);
+  }
+  .hb-pulse-tex {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -240px;
+    bottom: 0;
+    background: repeating-linear-gradient(to bottom, transparent 0, transparent 120px, var(--hb-pulse) 190px, transparent 240px);
+    animation: hb-flow-pulse 0.9s linear infinite;
+  }
+  .hb-core {
+    width: 6px;
+    background: linear-gradient(to bottom, transparent, var(--hb-core) 35%);
     filter: blur(1px);
-    box-shadow: 0 0 12px 2px var(--hb-halo);
-    opacity: 0;
-    animation: hb-spark 2.8s cubic-bezier(0.5, 0, 0.9, 0.6) 3.4s infinite;
   }
 
+  /* ---------- Le dévoilement ---------- */
   /* Le faisceau touche le bas du téléphone */
   .hb-floor {
     position: absolute;
@@ -121,7 +239,6 @@
     opacity: 0;
     animation: hb-flash 0.8s ease-out 1.3s both;
   }
-
   /* Ligne de scan qui remonte avec la pointe du faisceau */
   .hb-scan {
     position: absolute;
@@ -164,32 +281,21 @@
       hb-scan-fade 1.3s linear 1.45s both;
   }
 
-  /* Arrivée sur le bord haut + lumière qui file le long des bords */
-  .hb-bloom {
-    position: absolute;
-    left: var(--hb-x);
-    top: 0;
-    width: 460px;
-    height: 240px;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(ellipse at center, var(--hb-halo) 0%, var(--hb-haze) 35%, transparent 70%);
-    filter: blur(18px);
-    opacity: 0;
-    animation: hb-land 1.2s ease-out 2.6s both, hb-breathe 4s ease-in-out 3.8s infinite;
-  }
+  /* ---------- Arrivée sur le bord haut ---------- */
+  /* Point chaud écrasé sur le bord */
   .hb-impact {
     position: absolute;
     left: var(--hb-x);
     top: 0;
-    width: 320px;
-    height: 70px;
+    width: 300px;
+    height: 44px;
     transform: translate(-50%, -50%);
-    background: radial-gradient(ellipse at center, var(--hb-flash) 0%, var(--hb-halo) 22%, var(--hb-haze) 45%, transparent 70%);
-    filter: blur(4px);
+    background: radial-gradient(ellipse at center, var(--hb-hot) 0%, var(--hb-hot) 12%, var(--hb-halo) 35%, transparent 70%);
+    filter: blur(3px);
     opacity: 0;
     animation: hb-land 0.9s ease-out 2.65s both, hb-breathe 4s ease-in-out 3.6s infinite;
   }
-  /* Les liserés restent sur les parties droites du bord (coins arrondis de 42px exclus) ;
+  /* Liseré sur la partie droite du bord haut (coins arrondis de 42px exclus) ;
      drop-shadow suit le dégradé, là où box-shadow débordait aux extrémités */
   .hb-edge-top {
     position: absolute;
@@ -203,17 +309,65 @@
     opacity: 0;
     animation: hb-land 0.9s ease-out 2.7s both;
   }
-  .hb-edge-side {
+  /* Halo dans l'air, derrière le téléphone : il ne déborde pas sur l'écran */
+  .hb-bloom {
     position: absolute;
-    top: 42px;
-    right: 0;
-    width: 2px;
-    height: 320px;
-    transform: translateX(50%);
-    background: linear-gradient(to bottom, var(--hb-flash), var(--hb-halo) 30%, transparent);
-    filter: drop-shadow(0 0 5px var(--hb-halo));
+    left: var(--hb-x);
+    top: 0;
+    width: 620px;
+    height: 300px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse at center, var(--hb-hot) 0%, var(--hb-glow-1) 22%, var(--hb-glow-2) 45%, transparent 70%);
+    filter: blur(16px);
     opacity: 0;
-    animation: hb-land 0.9s ease-out 2.8s both;
+    animation: hb-land 1.2s ease-out 2.6s both, hb-breathe 4s ease-in-out 3.8s infinite;
+  }
+  /* Filets courbes : un trait fixe discret + un éclat qui y glisse vers le bord */
+  .hb-curves {
+    position: absolute;
+    left: var(--hb-x);
+    top: 0;
+    overflow: visible;
+    filter: drop-shadow(0 0 3px var(--hb-halo));
+    opacity: 0;
+    animation: hb-land 1s ease-out 2.7s both;
+  }
+  .hb-curves stop { stop-color: var(--hb-curve); }
+  .hb-curve { fill: none; stroke-width: 1; opacity: var(--hb-curve-op); }
+  .hb-curve-flow {
+    fill: none;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-dasharray: 18 82;
+    animation: hb-curve-flow 1.8s linear infinite;
+  }
+  /* Reflet irisé qui descend le long du bord droit, à l'extérieur du téléphone */
+  .hb-prism {
+    position: absolute;
+    top: 6px;
+    right: -13px;
+    width: 26px;
+    height: 440px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 35%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 35%, transparent 100%);
+    filter: blur(1.5px);
+    opacity: 0;
+    animation: hb-land 1.2s ease-out 2.75s both;
+  }
+  .hb-prism-base, .hb-prism-flow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to right, transparent 0%, var(--hb-p1) 22%, var(--hb-p2) 40%, #ffffff 52%, var(--hb-p3) 64%, var(--hb-p4) 80%, transparent 100%);
+  }
+  .hb-prism-base { top: 0; bottom: 0; opacity: 0.75; }
+  .hb-prism-flow {
+    top: -180px;
+    bottom: 0;
+    -webkit-mask-image: repeating-linear-gradient(to bottom, transparent 0, #000 50px, transparent 100px, transparent 180px);
+    mask-image: repeating-linear-gradient(to bottom, transparent 0, #000 50px, transparent 100px, transparent 180px);
+    animation: hb-flow-prism 1.6s linear infinite;
   }
 
   @keyframes hb-descend { from { height: 0; } to { height: calc(600px + 100%); } }
@@ -223,16 +377,15 @@
   @keyframes hb-scan-fade { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
   @keyframes hb-land { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0.85; } }
   @keyframes hb-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.6; } }
-  @keyframes hb-spark {
-    0%   { transform: translate(-50%, -600px); opacity: 0; }
-    15%  { opacity: 1; }
-    90%  { opacity: 1; }
-    100% { transform: translate(-50%, 0); opacity: 0; }
-  }
+  @keyframes hb-flow-dots { from { transform: translateY(0); } to { transform: translateY(1008px); } }
+  @keyframes hb-flow-pulse { from { transform: translateY(0); } to { transform: translateY(240px); } }
+  @keyframes hb-flow-prism { from { transform: translateY(0); } to { transform: translateY(180px); } }
+  @keyframes hb-curve-flow { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .hb-beam, .hb-bloom, .hb-impact, .hb-edge-top, .hb-edge-side { animation: none; }
-    .hb-bloom, .hb-impact, .hb-edge-top, .hb-edge-side { opacity: 0.85; }
-    .hb-spark, .hb-floor, .hb-scan, .hb-wash-box { display: none; }
+    .hb-beam, .hb-bloom, .hb-impact, .hb-edge-top, .hb-curves, .hb-prism,
+    .hb-dots-tex, .hb-prism-flow { animation: none; }
+    .hb-bloom, .hb-impact, .hb-edge-top, .hb-curves, .hb-prism { opacity: 0.85; }
+    .hb-pulse, .hb-curve-flow, .hb-floor, .hb-scan, .hb-wash-box { display: none; }
   }
 </style>
