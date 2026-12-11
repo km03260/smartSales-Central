@@ -1,0 +1,28 @@
+/* customApps — variables de la charte graphique */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap");
+
+:root {
+  /* Couleurs de marque */
+  --ca-indigo: #4F46E5;        /* principale */
+  --ca-ambre: #F59E0B;         /* accent : tuile sur mesure */
+  --ca-encre: #111827;         /* texte, monochrome */
+  --ca-indigo-clair: #818CF8;  /* principale sur fond sombre */
+
+  /* Neutres */
+  --ca-nuit: #0F172A;          /* fond sombre */
+  --ca-perle: #F5F5F7;         /* fond clair */
+  --ca-ardoise: #4B5563;       /* texte secondaire */
+  --ca-bordure: #E5E7EB;       /* bordures, séparateurs */
+  --ca-blanc: #FFFFFF;
+
+  /* Typographie */
+  --ca-font-logo: "Space Grotesk", system-ui, sans-serif;
+  --ca-font-texte: "Inter", system-ui, sans-serif;
+  --ca-logo-tracking: -0.03em;
+  --ca-titre-tracking: -0.02em;
+}
+
+/* Logotype : <span class="ca-logotype"><span>custom</span><b>Apps</b></span> */
+.ca-logotype { font-family: var(--ca-font-logo); letter-spacing: var(--ca-logo-tracking); color: var(--ca-encre); font-weight: 400; }
+.ca-logotype b { font-weight: 700; }
+.ca-sombre .ca-logotype { color: var(--ca-blanc); }
