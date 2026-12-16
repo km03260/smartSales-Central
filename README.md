@@ -96,13 +96,16 @@ Le fichier `public.pem` sera aussi embarqué dans l'app mobile pour la vérifica
 docker compose up -d --build
 ```
 
-### 6. Exécuter les migrations et le seed
+### 6. Seed initial
+
+Le schéma n'a rien à appliquer à la main : le conteneur lance `start.sh`, qui
+exécute `prisma db push` à **chaque démarrage**. Un changement de
+`schema.prisma` est donc en base dès le `docker compose up -d --build`. Le
+projet n'utilise pas les migrations Prisma (pas de dossier `prisma/migrations`),
+et le client Prisma est généré pendant le build de l'image.
 
 ```bash
-# Migration de la base
-docker exec customapps-api npx prisma migrate deploy
-
-# Seed (admin + premier client Maurer)
+# Seed (admin + premier client Maurer) — première installation uniquement
 docker exec customapps-api node prisma/seed.js
 ```
 
@@ -130,13 +133,12 @@ open https://customapps.fr
 # Installer les dépendances
 npm install
 
-# Lancer MariaDB (ou utiliser une instance existante)
-docker compose up db -d
+# MariaDB n'est pas dans ce compose : c'est le conteneur `db` d'un autre stack,
+# joint par le réseau externe `dbnetprod`. En local, pointer DATABASE_URL
+# du .env vers l'instance de son choix (localhost:3306, par exemple).
 
-# Adapter DATABASE_URL dans .env pour pointer vers localhost:3306
-
-# Migrations
-npx prisma migrate dev
+# Créer / mettre à jour les tables à partir de schema.prisma
+npx prisma db push
 
 # Seed
 node prisma/seed.js
@@ -163,8 +165,9 @@ docker compose up -d --build api
 # Ouvrir Prisma Studio (exploration de la base)
 npx prisma studio
 
-# Créer une nouvelle migration
-npx prisma migrate dev --name description_changement
+# Appliquer un changement de schema.prisma à la base locale
+# (en production, start.sh le fait au démarrage du conteneur)
+npx prisma db push
 ```
 
 ## API Endpoints
