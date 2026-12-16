@@ -64,6 +64,16 @@ router.get('/:id', async (req, res) => {
 });
 
 /**
+ * Options posées sur une licence créée sans `features` explicite.
+ *
+ * N'Y AJOUTER QUE CE QUI DOIT ÊTRE OUVERT À TOUT NOUVEAU CLIENT. Toute option
+ * vendue à la demande (ex. `deliveryNotes`, la saisie de BL dans customSales)
+ * reste dehors : elle s'active licence par licence depuis la fiche licence.
+ * Les apps traitent une option absente comme désactivée.
+ */
+const DEFAULT_FEATURES = ['orders', 'quotations', 'invoices'];
+
+/**
  * POST /api/admin/licenses
  * Body: { appId, companyId, deploymentId, maxDevices?, features?, plan?, expiresAt }
  *
@@ -106,7 +116,7 @@ router.post('/', async (req, res) => {
         deploymentId,
         licenseKey: generateLicenseKey(app.code),
         maxDevices: maxDevices || 5,
-        features: features || ['orders', 'quotations', 'invoices'],
+        features: features || DEFAULT_FEATURES,
         plan: plan || 'professional',
         expiresAt: new Date(expiresAt),
       },

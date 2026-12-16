@@ -301,6 +301,10 @@ export default function LicenseDetail() {
                   hors ligne). Décocher ferme la fonction sans désinstaller. */}
               <div>
                 <label className="block text-xs text-gray-500 mb-1">Options activées</label>
+                <p className="text-[11px] text-gray-400 mb-2">
+                  Décoché = fonction fermée dans l'app. Les options vendues à la demande ne sont
+                  jamais cochées d'office : elles s'activent licence par licence, ici.
+                </p>
                 <div className="space-y-1.5">
                   {featureRows.map((f) => (
                     <label key={f.code} className="flex items-start gap-2 cursor-pointer">
