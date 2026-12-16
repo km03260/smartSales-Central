@@ -32,6 +32,7 @@ export default function LicenseDetail() {
     setEditForm({
       deploymentId: data.deploymentId || '',
       maxDevices: data.maxDevices,
+      features: Array.isArray(data.features) ? data.features : [],
       specialZones: Array.isArray(data.specialZones) ? data.specialZones : [],
     });
     if (data.companyId) {
@@ -40,6 +41,37 @@ export default function LicenseDetail() {
   }).catch(console.error);
 
   useEffect(() => { load(); }, [id]);
+
+  // Options connues des apps, livrées dans le claim `features` du JWT de
+  // licence. Une option absente du tableau vaut "désactivée" côté app.
+  const FEATURE_CATALOG = [
+    { code: 'orders', label: 'Commandes' },
+    { code: 'quotations', label: 'Devis' },
+    { code: 'invoices', label: 'Factures' },
+    { code: 'stats', label: 'Statistiques' },
+    {
+      code: 'deliveryNotes',
+      label: 'Saisie de BL',
+      hint: "Crée des bons de livraison directement dans l'app, comme une commande ou un devis (pièce BONCLI envoyée en EDI, sans transformation depuis une commande).",
+    },
+  ];
+
+  // Catalogue + options déjà posées sur la licence qu'il ne connaîtrait pas :
+  // sans ça, enregistrer effacerait silencieusement une option inconnue d'ici.
+  const featureRows = [
+    ...FEATURE_CATALOG,
+    ...(editForm.features || [])
+      .filter((c) => !FEATURE_CATALOG.some((f) => f.code === c))
+      .map((c) => ({ code: c, label: c })),
+  ];
+
+  const toggleFeature = (code) => {
+    const current = editForm.features || [];
+    setEditForm({
+      ...editForm,
+      features: current.includes(code) ? current.filter((c) => c !== code) : [...current, code],
+    });
+  };
 
   // ─── Actions licence ─────────────────────────────────────────────────────
   const handleSaveEdit = async () => {
@@ -262,6 +294,30 @@ export default function LicenseDetail() {
                 <label className="block text-xs text-gray-500 mb-1">Max appareils (global toutes instances/bases)</label>
                 <input type="number" value={editForm.maxDevices} onChange={(e) => setEditForm({ ...editForm, maxDevices: Number(e.target.value) })}
                   className="w-full px-2 py-1.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+
+              {/* Options de la licence : lues par l'app au démarrage (claim
+                  `features` du JWT, relu depuis le stockage local, donc valable
+                  hors ligne). Décocher ferme la fonction sans désinstaller. */}
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">Options activées</label>
+                <div className="space-y-1.5">
+                  {featureRows.map((f) => (
+                    <label key={f.code} className="flex items-start gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={(editForm.features || []).includes(f.code)}
+                        onChange={() => toggleFeature(f.code)}
+                        className="mt-0.5 cursor-pointer"
+                      />
+                      <span className="text-sm text-gray-700">
+                        {f.label}
+                        <span className="text-[11px] text-gray-400 ml-1">({f.code})</span>
+                        {f.hint && <span className="block text-[11px] text-gray-400">{f.hint}</span>}
+                      </span>
+                    </label>
+                  ))}
+                </div>
               </div>
 
               {/* Zones spéciales : app customLocations uniquement. Vide → l'app applique ses zones par défaut. */}
