@@ -41,7 +41,14 @@ router.get('/:id', async (req, res) => {
     const license = await prisma.license.findUnique({
       where: { id: req.params.id },
       include: {
-        app: { select: { id: true, code: true, name: true } },
+        // `options` : catalogue des cases à cocher de cette app. Une app sans
+        // option déclarée (customLocations, par exemple) n'en affiche aucune.
+        app: {
+          select: {
+            id: true, code: true, name: true,
+            options: { orderBy: { order: 'asc' } },
+          },
+        },
         company: true,
         deployment: { select: { id: true, name: true, publicUrl: true } },
         instances: {
@@ -64,14 +71,17 @@ router.get('/:id', async (req, res) => {
 });
 
 /**
- * Options posées sur une licence créée sans `features` explicite.
+ * Options posées sur une licence créée sans `features` explicite : aucune.
  *
- * N'Y AJOUTER QUE CE QUI DOIT ÊTRE OUVERT À TOUT NOUVEAU CLIENT. Toute option
- * vendue à la demande (ex. `deliveryNotes`, la saisie de BL dans customSales)
- * reste dehors : elle s'active licence par licence depuis la fiche licence.
- * Les apps traitent une option absente comme désactivée.
+ * Les options activables sont déclarées app par app (modèle AppOption) et se
+ * cochent licence par licence depuis la fiche licence. Rien n'est ouvert
+ * d'office : une option absente du tableau vaut « désactivée » pour l'app.
+ *
+ * Les licences antérieures portent encore les codes `orders`, `quotations` et
+ * `invoices`, qu'aucune app ne lit — ils sont conservés tels quels plutôt que
+ * nettoyés, pour le cas où une app viendrait à les appliquer.
  */
-const DEFAULT_FEATURES = ['orders', 'quotations', 'invoices'];
+const DEFAULT_FEATURES = [];
 
 /**
  * POST /api/admin/licenses

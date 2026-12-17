@@ -81,6 +81,7 @@ router.get('/', async (req, res) => {
       include: {
         _count: { select: { licenses: true } },
         features: { orderBy: { order: 'asc' } },
+        options: { orderBy: { order: 'asc' } },
         pricingPlans: { orderBy: { order: 'asc' } },
       },
       orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
@@ -109,6 +110,7 @@ router.get('/:id', async (req, res) => {
       include: {
         _count: { select: { licenses: true } },
         features: { orderBy: { order: 'asc' } },
+        options: { orderBy: { order: 'asc' } },
         pricingPlans: { orderBy: { order: 'asc' } },
       },
     });
@@ -460,6 +462,86 @@ router.delete('/:id/features/:featureId', async (req, res) => {
     res.json({ success: true });
   } catch (error) {
     console.error('[APPS:FEATURE_DELETE]', error);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+});
+
+// ─── Options de licence (fonctionnel, pas marketing) ───────────────────────
+//
+// Ce catalogue dit quelles cases à cocher apparaissent sur la fiche d'une
+// licence de cette app. `code` est la chaîne que le binaire teste
+// (`licenseService.hasFeature(code)`) : une faute de frappe donne une option
+// qui ne fera jamais rien, sans erreur. Voir prisma/seed-license-options.js.
+
+/**
+ * POST /api/admin/apps/:id/options
+ * Body: { code, label, description, order }
+ */
+router.post('/:id/options', async (req, res) => {
+  try {
+    const code = (req.body.code || '').trim();
+    const label = (req.body.label || '').trim();
+    if (!code) return res.status(400).json({ error: 'code requis' });
+    if (!label) return res.status(400).json({ error: 'label requis' });
+
+    const option = await prisma.appOption.create({
+      data: {
+        appId: req.params.id,
+        code,
+        label,
+        description: req.body.description || '',
+        order: req.body.order ?? 0,
+      },
+    });
+    res.status(201).json(option);
+  } catch (error) {
+    if (error.code === 'P2002') {
+      return res.status(409).json({ error: 'Cette app a déjà une option avec ce code' });
+    }
+    console.error('[APPS:OPTION_CREATE]', error);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+});
+
+/**
+ * PUT /api/admin/apps/:id/options/:optionId
+ */
+router.put('/:id/options/:optionId', async (req, res) => {
+  try {
+    const { code, label, description, order } = req.body;
+    const option = await prisma.appOption.update({
+      where: { id: req.params.optionId },
+      data: {
+        ...(code !== undefined && { code: code.trim() }),
+        ...(label !== undefined && { label: label.trim() }),
+        ...(description !== undefined && { description }),
+        ...(order !== undefined && { order }),
+      },
+    });
+    res.json(option);
+  } catch (error) {
+    if (error.code === 'P2002') {
+      return res.status(409).json({ error: 'Cette app a déjà une option avec ce code' });
+    }
+    console.error('[APPS:OPTION_UPDATE]', error);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+});
+
+/**
+ * DELETE /api/admin/apps/:id/options/:optionId
+ *
+ * Retire l'option du catalogue. Les licences qui la portaient gardent le code
+ * dans leur tableau `features` : la fiche licence le montrera comme code
+ * hérité, et l'app continuera donc de l'appliquer jusqu'à ce qu'on l'enlève
+ * licence par licence.
+ */
+router.delete('/:id/options/:optionId', async (req, res) => {
+  try {
+    await prisma.appOption.delete({ where: { id: req.params.optionId } });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('[APPS:OPTION_DELETE]', error);
     res.status(500).json({ error: 'Erreur serveur' });
   }
 });

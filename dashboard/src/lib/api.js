@@ -94,6 +94,13 @@ export const api = {
   deleteAppFeature: (appId, featureId) =>
     request(`/admin/apps/${appId}/features/${featureId}`, { method: 'DELETE' }),
 
+  // Options de licence (fonctionnel) : catalogue des cases à cocher d'une app
+  createAppOption: (appId, body) => request(`/admin/apps/${appId}/options`, { method: 'POST', body }),
+  updateAppOption: (appId, optionId, body) =>
+    request(`/admin/apps/${appId}/options/${optionId}`, { method: 'PUT', body }),
+  deleteAppOption: (appId, optionId) =>
+    request(`/admin/apps/${appId}/options/${optionId}`, { method: 'DELETE' }),
+
   // App pricing plans (marketing)
   createAppPlan: (appId, body) => request(`/admin/apps/${appId}/plans`, { method: 'POST', body }),
   updateAppPlan: (appId, planId, body) =>

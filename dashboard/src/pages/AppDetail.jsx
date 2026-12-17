@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
-import { Package, Upload, Trash2, Download, QrCode, Plus, X, Server, Save, ArrowLeft, Smartphone, Sparkles, ListChecks, Tag } from 'lucide-react';
+import { Package, Upload, Trash2, Download, QrCode, Plus, X, Server, Save, ArrowLeft, Smartphone, Sparkles, ListChecks, Tag, ToggleLeft } from 'lucide-react';
 
 const COLORS = [
   { value: 'blue',    label: 'Bleu' },
@@ -125,6 +125,9 @@ export default function AppDetail() {
           <TabButton active={activeTab === 'features'} onClick={() => setActiveTab('features')} icon={<ListChecks size={16} />}>
             Fonctionnalités <span className="ml-1 text-xs text-gray-400">{app.features?.length ?? 0}</span>
           </TabButton>
+          <TabButton active={activeTab === 'options'} onClick={() => setActiveTab('options')} icon={<ToggleLeft size={16} />}>
+            Options de licence <span className="ml-1 text-xs text-gray-400">{app.options?.length ?? 0}</span>
+          </TabButton>
           <TabButton active={activeTab === 'pricing'} onClick={() => setActiveTab('pricing')} icon={<Tag size={16} />}>
             Plans tarifaires <span className="ml-1 text-xs text-gray-400">{app.pricingPlans?.length ?? 0}</span>
           </TabButton>
@@ -145,6 +148,7 @@ export default function AppDetail() {
       )}
       {activeTab === 'identity' && <AppMetaEditor app={app} onReload={load} />}
       {activeTab === 'features' && <FeaturesEditor app={app} onReload={load} />}
+      {activeTab === 'options' && <OptionsEditor app={app} onReload={load} />}
       {activeTab === 'pricing' && <PlansEditor app={app} onReload={load} />}
 
       {qrPreview && <QrModal app={app} onClose={() => setQrPreview(false)} />}
@@ -533,6 +537,108 @@ function FeatureRow({ feature, onUpdate, onDelete }) {
           <IconPicker value={iconSvgPath} onChange={setIconSvgPath} color="blue" />
         </div>
       )}
+    </div>
+  );
+}
+
+// Catalogue des options activables sur une licence de cette app. Rien à voir
+// avec l'onglet « Fonctionnalités », qui est l'argumentaire du site public :
+// ici chaque ligne devient une case à cocher sur la fiche d'une licence.
+function OptionsEditor({ app, onReload }) {
+  const [draft, setDraft] = useState({ code: '', label: '', description: '' });
+
+  const add = async () => {
+    if (!draft.code.trim() || !draft.label.trim()) return;
+    try {
+      await api.createAppOption(app.id, { ...draft, order: (app.options?.length ?? 0) + 1 });
+      setDraft({ code: '', label: '', description: '' });
+      await onReload();
+    } catch (err) { alert(err.message); }
+  };
+  const remove = async (optionId, code) => {
+    if (!confirm(
+      `Retirer l'option « ${code} » du catalogue ?\n\n`
+      + 'Les licences qui la portent gardent le code : elles continueront à '
+      + "l'appliquer tant qu'on ne le décoche pas licence par licence."
+    )) return;
+    try { await api.deleteAppOption(app.id, optionId); await onReload(); }
+    catch (err) { alert(err.message); }
+  };
+  const updateField = async (optionId, patch) => {
+    try { await api.updateAppOption(app.id, optionId, patch); await onReload(); }
+    catch (err) { alert(err.message); }
+  };
+
+  return (
+    <section className="bg-white rounded-xl border border-gray-200 p-6">
+      <h2 className="font-semibold text-gray-900 mb-1">Options de licence ({app.options?.length ?? 0})</h2>
+      <p className="text-xs text-gray-500 mb-4">
+        Chaque option devient une case à cocher sur la fiche des licences de cette app, et part
+        dans le JWT quand elle est cochée. Le <strong>code</strong> est le contrat avec le binaire :
+        c'est la chaîne que l'app teste (<code className="text-[11px]">hasFeature('deliveryNotes')</code>).
+        Un code qui ne correspond à rien dans l'app ne fera rien, sans message d'erreur.
+      </p>
+      {(app.options?.length ?? 0) === 0 && (
+        <p className="text-sm text-gray-400 mb-4">
+          Aucune option : les licences de cette app n'afficheront aucune case à cocher.
+        </p>
+      )}
+      <div className="space-y-2 mb-4">
+        {(app.options || []).map((o) => (
+          <OptionRow key={o.id} option={o} onUpdate={(patch) => updateField(o.id, patch)} onDelete={() => remove(o.id, o.code)} />
+        ))}
+      </div>
+      <div className="border-t border-gray-100 pt-3 space-y-2">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <input type="text" value={draft.code} onChange={(e) => setDraft({ ...draft, code: e.target.value })} placeholder="Code (ex. deliveryNotes)"
+            className="px-3 py-2 text-sm font-mono border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input type="text" value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} placeholder="Libellé (ex. Saisie de BL)"
+            className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input type="text" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} placeholder="Description (facultatif)"
+            className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div className="flex justify-end">
+          <button onClick={add} className="flex items-center gap-1 px-3 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors">
+            <Plus size={14} />
+            Ajouter l'option
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function OptionRow({ option, onUpdate, onDelete }) {
+  const [code, setCode] = useState(option.code);
+  const [label, setLabel] = useState(option.label);
+  const [description, setDescription] = useState(option.description || '');
+
+  const dirty =
+    code !== option.code ||
+    label !== option.label ||
+    description !== (option.description || '');
+
+  return (
+    <div className="border border-gray-100 rounded-lg p-2">
+      <div className="flex items-start gap-2">
+        <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-2">
+          <input type="text" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Code"
+            className="px-2 py-1.5 text-sm font-mono border border-gray-200 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input type="text" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Libellé"
+            className="px-2 py-1.5 text-sm border border-gray-200 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description"
+            className="px-2 py-1.5 text-sm border border-gray-200 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        {dirty && (
+          <button onClick={() => onUpdate({ code, label, description })}
+            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded" title="Enregistrer">
+            <Save size={14} />
+          </button>
+        )}
+        <button onClick={onDelete} className="p-1.5 text-red-500 hover:bg-red-50 rounded" title="Retirer du catalogue">
+          <Trash2 size={14} />
+        </button>
+      </div>
     </div>
   );
 }

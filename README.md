@@ -153,6 +153,36 @@ cd dashboard && npm run dev
 cd website && npm run dev
 ```
 
+## Options de licence
+
+Une app n'a pas le même métier que sa voisine : customSales fait des devis, des
+commandes et des BL, customLocations n'en fait aucun. Les options activables
+sont donc déclarées **app par app** (table `app_options`, onglet « Options de
+licence » de la fiche App), puis cochées **licence par licence** sur la fiche
+d'une licence, qui n'affiche que le catalogue de son app.
+
+Une option cochée part dans le claim `features` du JWT de licence. L'app la
+relit à chaque heartbeat et au démarrage depuis son stockage local, donc le
+réglage vaut aussi hors ligne, et cocher une option la propage aux tablettes
+sans réactivation.
+
+Le champ **code** est un contrat avec le binaire de l'app : c'est la chaîne
+qu'elle teste, par exemple `licenseService.hasFeature('deliveryNotes')` dans
+customSales. Un code qui ne correspond à rien côté app ne produira rien, sans
+message d'erreur. Rien n'est coché d'office : une licence nouvellement créée
+n'a aucune option.
+
+Le catalogue connu au moment du déploiement se (re)pose avec :
+
+```bash
+docker exec customapps-api node prisma/seed-license-options.js
+```
+
+Le script est idempotent et ne supprime rien : les options ajoutées depuis le
+dashboard survivent. Retirer une option du catalogue ne la retire pas des
+licences qui la portent — leur fiche la montre alors comme code hors
+catalogue, conservé tel quel, et l'app continue de l'appliquer.
+
 ## Commandes utiles
 
 ```bash

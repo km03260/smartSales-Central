@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { seedLicenseOptions } from './seed-license-options.js';
 
 const prisma = new PrismaClient();
 
@@ -170,6 +171,11 @@ async function main() {
   for (const appData of APPS) {
     await seedApp(appData);
   }
+
+  // ─── Catalogue des options de licence ───────────────────────────────────
+  // Idempotent et non destructif : les options ajoutées depuis le dashboard
+  // survivent à un re-seed (cf. prisma/seed-license-options.js).
+  await seedLicenseOptions(prisma);
 
   console.log('\n--- Seed complete ---');
   console.log(`Admin login: admin@customapps.fr / admin123`);

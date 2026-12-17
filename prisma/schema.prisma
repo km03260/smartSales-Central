@@ -39,9 +39,35 @@ model App {
 
   licenses    License[]
   features    AppFeature[]
+  options     AppOption[]
   pricingPlans AppPricingPlan[]
 
   @@map("apps")
+}
+
+/// Options activables licence par licence, déclarées app par app.
+///
+/// À ne pas confondre avec AppFeature, qui est l'argumentaire du site public.
+/// Ici `code` est un contrat avec le binaire de l'app : c'est la chaîne que
+/// l'app teste (customSales : `licenseService.hasFeature('deliveryNotes')`).
+/// Un code qui ne correspond à rien côté app ne fera donc rien, en silence.
+///
+/// Une option cochée part dans le claim `features` du JWT de licence ; une
+/// option absente du tableau vaut « désactivée » pour l'app.
+model AppOption {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  appId       String   @db.VarChar(36)
+  code        String   @db.VarChar(50)   // ex. "deliveryNotes"
+  label       String   @db.VarChar(100)  // ex. "Saisie de BL"
+  description String   @default("") @db.Text
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  app         App      @relation(fields: [appId], references: [id], onDelete: Cascade)
+
+  @@unique([appId, code])
+  @@map("app_options")
 }
 
 // ─── Contenu marketing : fonctionnalités listées sur la page produit ─────

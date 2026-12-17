@@ -42,28 +42,18 @@ export default function LicenseDetail() {
 
   useEffect(() => { load(); }, [id]);
 
-  // Options connues des apps, livrées dans le claim `features` du JWT de
-  // licence. Une option absente du tableau vaut "désactivée" côté app.
-  const FEATURE_CATALOG = [
-    { code: 'orders', label: 'Commandes' },
-    { code: 'quotations', label: 'Devis' },
-    { code: 'invoices', label: 'Factures' },
-    { code: 'stats', label: 'Statistiques' },
-    {
-      code: 'deliveryNotes',
-      label: 'Saisie de BL',
-      hint: "Crée des bons de livraison directement dans l'app, comme une commande ou un devis (pièce BONCLI envoyée en EDI, sans transformation depuis une commande).",
-    },
-  ];
+  // Options activables de CETTE app, déclarées dans la table app_options et
+  // gérées depuis la fiche de l'app. Les apps n'ont pas le même métier :
+  // customLocations ne fait ni devis ni commandes et n'en déclare donc aucune.
+  const appOptions = license?.app?.options || [];
 
-  // Catalogue + options déjà posées sur la licence qu'il ne connaîtrait pas :
-  // sans ça, enregistrer effacerait silencieusement une option inconnue d'ici.
-  const featureRows = [
-    ...FEATURE_CATALOG,
-    ...(editForm.features || [])
-      .filter((c) => !FEATURE_CATALOG.some((f) => f.code === c))
-      .map((c) => ({ code: c, label: c })),
-  ];
+  // Codes portés par la licence mais absents du catalogue : options d'avant le
+  // catalogue (orders, quotations, invoices) ou option retirée depuis. Pas de
+  // case à cocher pour eux, mais ils restent dans editForm.features et donc
+  // dans le JWT : les effacer en silence changerait ce que l'app reçoit.
+  const legacyCodes = (editForm.features || []).filter(
+    (c) => !appOptions.some((o) => o.code === c)
+  );
 
   const toggleFeature = (code) => {
     const current = editForm.features || [];
@@ -301,27 +291,48 @@ export default function LicenseDetail() {
                   hors ligne). Décocher ferme la fonction sans désinstaller. */}
               <div>
                 <label className="block text-xs text-gray-500 mb-1">Options activées</label>
-                <p className="text-[11px] text-gray-400 mb-2">
-                  Décoché = fonction fermée dans l'app. Les options vendues à la demande ne sont
-                  jamais cochées d'office : elles s'activent licence par licence, ici.
-                </p>
-                <div className="space-y-1.5">
-                  {featureRows.map((f) => (
-                    <label key={f.code} className="flex items-start gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={(editForm.features || []).includes(f.code)}
-                        onChange={() => toggleFeature(f.code)}
-                        className="mt-0.5 cursor-pointer"
-                      />
-                      <span className="text-sm text-gray-700">
-                        {f.label}
-                        <span className="text-[11px] text-gray-400 ml-1">({f.code})</span>
-                        {f.hint && <span className="block text-[11px] text-gray-400">{f.hint}</span>}
-                      </span>
-                    </label>
-                  ))}
-                </div>
+                {appOptions.length === 0 ? (
+                  <p className="text-[11px] text-gray-400">
+                    Cette app ne déclare aucune option activable.{' '}
+                    {license.app?.id && (
+                      <Link to={`/apps/${license.app.id}`} className="text-blue-600 hover:text-blue-800">
+                        Gérer son catalogue
+                      </Link>
+                    )}
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-[11px] text-gray-400 mb-2">
+                      Décoché = fonction fermée dans l'app. Les options vendues à la demande ne sont
+                      jamais cochées d'office : elles s'activent licence par licence, ici.
+                    </p>
+                    <div className="space-y-1.5">
+                      {appOptions.map((o) => (
+                        <label key={o.id} className="flex items-start gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={(editForm.features || []).includes(o.code)}
+                            onChange={() => toggleFeature(o.code)}
+                            className="mt-0.5 cursor-pointer"
+                          />
+                          <span className="text-sm text-gray-700">
+                            {o.label}
+                            <span className="text-[11px] text-gray-400 ml-1">({o.code})</span>
+                            {o.description && (
+                              <span className="block text-[11px] text-gray-400">{o.description}</span>
+                            )}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {legacyCodes.length > 0 && (
+                  <p className="text-[11px] text-gray-400 mt-2">
+                    Codes hors catalogue, conservés tels quels :{' '}
+                    <span className="font-mono">{legacyCodes.join(', ')}</span>
+                  </p>
+                )}
               </div>
 
               {/* Zones spéciales : app customLocations uniquement. Vide → l'app applique ses zones par défaut. */}
