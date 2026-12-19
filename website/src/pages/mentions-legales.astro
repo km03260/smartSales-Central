@@ -1,0 +1,147 @@
+---
+import Base from '../layouts/Base.astro';
+
+/**
+ * Identité de l'éditeur (mentions exigées par l'article 1-1 de la LCEN).
+ * '' = information manquante, affichée « À compléter » : ne pas mettre en ligne dans cet état.
+ */
+const EDITEUR = [
+  ['Dénomination sociale', 'customApps'],
+  ['Forme juridique', 'EURL au capital de 100 €'],
+  ['Siège social', '33 rue des Floux, 03500 Saint-Pourçain-sur-Sioule, France'],
+  ['SIRET', '133 191 429 00017'],
+  ['Immatriculation', 'RCS Cusset 133 191 429'],
+  ['TVA intracommunautaire', 'FR65 133191429'],
+  ['Directeur de la publication', 'Khatir Metahri, gérant'],
+  ['Téléphone', '+33 6 31 61 74 12'],
+  ['Email', 'contact@customapps.fr'],
+];
+
+const HEBERGEUR = [
+  ['Hébergeur', 'OVH SAS'],
+  ['Adresse', '2 rue Kellermann, 59100 Roubaix, France'],
+  ['Téléphone', '1007'],
+  ['Site', 'www.ovhcloud.com'],
+];
+
+const LINKS = {
+  '+33 6 31 61 74 12': 'tel:+33631617412',
+  'contact@customapps.fr': 'mailto:contact@customapps.fr',
+  'www.ovhcloud.com': 'https://www.ovhcloud.com/fr/',
+};
+
+const plausible = Boolean(import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN);
+---
+
+<Base
+  title="Mentions légales | customApps"
+  description="Éditeur, activité, hébergement, propriété intellectuelle et protection des données personnelles du site customapps.fr."
+>
+  <article class="max-w-3xl mx-auto px-6 pt-12 md:pt-16 pb-12">
+    <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-gray-100 tracking-tight mb-3">Mentions légales</h1>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mb-12">Dernière mise à jour&nbsp;: 19 décembre 2026</p>
+
+    <div class="prose prose-gray dark:prose-invert max-w-none
+                prose-headings:tracking-tight prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-4 prose-h2:scroll-mt-24
+                prose-a:text-indigo-600 dark:prose-a:text-indigo-400 prose-a:font-medium
+                prose-li:marker:text-indigo-500 dark:prose-li:marker:text-indigo-400">
+
+      <h2 id="editeur">Éditeur du site</h2>
+      <p>Le site customapps.fr est édité par&nbsp;:</p>
+      <dl class="not-prose border-y border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700">
+        {EDITEUR.map(([label, value]) => (
+          <div class="grid sm:grid-cols-[14rem_1fr] gap-x-6 gap-y-1 items-baseline py-3">
+            <dt class="text-sm text-gray-500 dark:text-gray-400">{label}</dt>
+            <dd class="text-gray-900 dark:text-gray-100">
+              {value === '' ? <mark class="bg-amber-200 text-amber-950 px-1.5 rounded">À compléter</mark>
+                : LINKS[value] ? <a href={LINKS[value]} class="text-indigo-600 dark:text-indigo-400 hover:underline">{value}</a>
+                : value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <h2 id="activite">Activité</h2>
+      <p>
+        customApps conçoit, développe et édite des logiciels et des applications mobiles et web pour les professionnels.
+        Les applications présentées sur ce site ne sont qu'une partie de cette activité, qui comprend notamment&nbsp;:
+      </p>
+      <ul>
+        <li>l'édition et la commercialisation d'applications sous licence&nbsp;;</li>
+        <li>le développement spécifique de logiciels, d'applications mobiles et d'applications web&nbsp;;</li>
+        <li>la reprise de projets existants&nbsp;: audit, correction, remise en état et poursuite du développement&nbsp;;</li>
+        <li>l'intégration de logiciels entre eux&nbsp;: ERP, e-commerce, échanges de données&nbsp;;</li>
+        <li>la maintenance, l'évolution, le déploiement et l'assistance technique&nbsp;;</li>
+        <li>le conseil en informatique.</li>
+      </ul>
+      <p>
+        Cette liste n'est pas limitative. Chaque prestation fait l'objet d'un devis ou d'un contrat qui en fixe le périmètre
+        et les conditions. Pour un projet qui n'y figure pas, <a href="/contact?type=project">contactez-nous</a>.
+      </p>
+
+      <h2 id="hebergement">Hébergement</h2>
+      <p>Le site est hébergé par&nbsp;:</p>
+      <dl class="not-prose border-y border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700">
+        {HEBERGEUR.map(([label, value]) => (
+          <div class="grid sm:grid-cols-[14rem_1fr] gap-x-6 gap-y-1 items-baseline py-3">
+            <dt class="text-sm text-gray-500 dark:text-gray-400">{label}</dt>
+            <dd class="text-gray-900 dark:text-gray-100">
+              {LINKS[value] ? <a href={LINKS[value]} class="text-indigo-600 dark:text-indigo-400 hover:underline">{value}</a> : value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <h2 id="propriete-intellectuelle">Propriété intellectuelle</h2>
+      <p>
+        Les textes, visuels, logos, captures d'écran et éléments logiciels de ce site appartiennent à customApps ou sont utilisés
+        avec l'accord de leurs titulaires. Toute reproduction, même partielle, demande une autorisation écrite préalable,
+        sauf exceptions prévues par la loi.
+      </p>
+      <p>
+        WaveSoft, Android et les autres marques citées appartiennent à leurs propriétaires respectifs. Elles sont mentionnées
+        pour indiquer la compatibilité de nos applications.
+      </p>
+
+      <h2 id="responsabilite">Responsabilité</h2>
+      <p>
+        Les informations de ce site sont données à titre indicatif et peuvent changer sans préavis. Elles ne constituent pas une
+        offre contractuelle&nbsp;: seuls le devis ou le contrat signé engagent customApps. Les liens vers d'autres sites sont fournis
+        pour votre information, et leur contenu relève de leurs éditeurs.
+      </p>
+
+      <h2 id="donnees-personnelles">Données personnelles</h2>
+      <p>
+        customApps est responsable du traitement des données envoyées par le <a href="/contact">formulaire de contact</a>&nbsp;:
+        nom, email, téléphone, entreprise et contenu du message. Le nom, l'email, le téléphone et le message sont nécessaires
+        pour vous répondre&nbsp;; l'entreprise est facultative.
+      </p>
+      <ul>
+        <li><strong>Utilisation&nbsp;:</strong> répondre à votre demande, organiser une démonstration, établir un devis.</li>
+        <li><strong>Base légale&nbsp;:</strong> les démarches précontractuelles faites à votre demande, et notre intérêt légitime à répondre aux messages reçus.</li>
+        <li><strong>Destinataires&nbsp;:</strong> customApps, son hébergeur et son prestataire de messagerie. Vos données ne sont ni vendues ni louées.</li>
+        <li><strong>Durée de conservation&nbsp;:</strong> trois ans au plus après notre dernier échange.</li>
+        <li><strong>Sécurité du formulaire&nbsp;:</strong> votre adresse IP est gardée quelques minutes en mémoire pour bloquer les envois abusifs.</li>
+      </ul>
+      <p>
+        Vous pouvez demander l'accès à vos données, leur rectification, leur effacement, la limitation de leur traitement ou leur
+        portabilité, et vous opposer à leur utilisation. Écrivez à <a href="mailto:contact@customapps.fr">contact@customapps.fr</a>.
+        Si la réponse ne vous convient pas, vous pouvez saisir la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.
+      </p>
+
+      <h2 id="cookies">Cookies et services tiers</h2>
+      <p>
+        Ce site ne dépose aucun cookie publicitaire ni de suivi. Votre choix de thème clair ou sombre est enregistré dans votre
+        navigateur et n'est pas transmis.
+      </p>
+      <ul>
+        <li><strong>Google Fonts&nbsp;:</strong> les polices du site sont chargées depuis les serveurs de Google, qui reçoivent votre adresse IP à cette occasion.</li>
+        <li><strong>WhatsApp&nbsp;:</strong> le bouton WhatsApp est un simple lien. Aucune donnée n'est transmise tant que vous ne cliquez pas dessus.</li>
+        {plausible && <li><strong>Plausible&nbsp;:</strong> la fréquentation du site est mesurée sans cookie et de façon anonyme.</li>}
+      </ul>
+
+      <h2 id="droit-applicable">Droit applicable</h2>
+      <p>Ces mentions légales sont soumises au droit français.</p>
+    </div>
+  </article>
+</Base>

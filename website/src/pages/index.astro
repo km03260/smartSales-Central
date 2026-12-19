@@ -45,6 +45,26 @@ const faqSchema = {
   })),
 };
 
+// ─── Prestations hors catalogue ─────────────────────────────────────────────
+const SERVICES = [
+  {
+    title: 'Développement spécifique',
+    text: "Application mobile, application web ou outil interne, conçu autour de votre façon de travailler quand aucun logiciel du marché ne convient.",
+  },
+  {
+    title: 'Reprise de projet existant',
+    text: "Prestataire parti, code vieillissant, développement à l'arrêt : nous auditons l'existant, le remettons en état et poursuivons le travail.",
+  },
+  {
+    title: 'Connecteurs et intégrations',
+    text: "ERP, site e-commerce, échanges EDI : vos logiciels se transmettent les données, sans double saisie.",
+  },
+  {
+    title: 'Maintenance et évolutions',
+    text: "Corrections, mises à jour et nouvelles fonctions, sur nos applications comme sur les vôtres.",
+  },
+];
+
 const FALLBACK_APPS = [
   { code: 'SS', slug: 'custom-sales',     name: 'customSales',     tagline: "La force de vente mobile qui ne s'arrête jamais",            description: "Commandes, devis et catalogue depuis le mobile — même sans réseau.",            color: 'blue',    iconSvgPath: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6' },
   { code: 'SP', slug: 'custom-supplies',  name: 'customSupplies',  tagline: 'Achetez mieux, suivez chaque commande',                       description: "Demandes d'achat, commandes fournisseurs et réceptions scannées.",                color: 'emerald', iconSvgPath: 'M20 7l-8-4-8 4m16 0v10l-8 4m0 0l-8-4V7m8 4v10' },
@@ -83,7 +103,7 @@ const MOCKUP_VARIANT = {
 
 <Base
   title="customApps — Une suite d'apps pour digitaliser vos opérations terrain"
-  description="customApps est une suite d'applications mobiles compatibles ERP WaveSoft : ventes, achats, expéditions, synchronisation de fichiers. Mode hors-ligne, sync temps réel."
+  description="Applications mobiles compatibles ERP WaveSoft (ventes, achats, expéditions, documents), développements spécifiques et reprise de projets existants."
 >
   <!-- Hero -->
   <section class="relative overflow-hidden bg-noise">
@@ -429,6 +449,34 @@ const MOCKUP_VARIANT = {
       } catch {}
     })();
   </script>
+
+  <!-- Sur mesure : prestations au-delà du catalogue d'apps -->
+  <section id="sur-mesure" class="py-28 scroll-mt-16">
+    <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-5 gap-12 md:gap-16">
+      <div class="reveal md:col-span-2">
+        <span class="inline-block text-sm font-semibold text-indigo-600 mb-3 uppercase tracking-wider">Sur mesure</span>
+        <h2 class="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-gray-100 mb-4 tracking-tight">
+          Un autre projet ?<br/>
+          <span class="font-display-italic text-gray-500 dark:text-gray-300">Parlons-en.</span>
+        </h2>
+        <p class="text-lg text-gray-500 dark:text-gray-300 mb-8">
+          Nos applications ne sont qu'une partie de notre métier. Nous développons aussi des logiciels pour un seul client, avec ou sans WaveSoft.
+        </p>
+        <a href="/contact?type=project" class="inline-flex items-center gap-2 bg-indigo-600 text-white px-6 py-3.5 rounded-full font-semibold hover:shadow-lg hover:shadow-indigo-500/25 transition-all duration-300 hover:-translate-y-0.5">
+          Décrire mon projet
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+      <dl class="reveal md:col-span-3 border-y border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700">
+        {SERVICES.map(({ title, text }) => (
+          <div class="py-6">
+            <dt class="font-bold text-xl text-gray-900 dark:text-gray-100 mb-1">{title}</dt>
+            <dd class="text-gray-500 dark:text-gray-300 leading-relaxed">{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
 
   <!-- FAQ -->
   <section class="py-28 bg-gradient-to-br from-white to-gray-50/50 dark:from-gray-900 dark:to-gray-950">

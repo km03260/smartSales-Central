@@ -8,7 +8,7 @@ const prisma = new PrismaClient();
 
 // Longueurs max alignées sur les colonnes de contact_requests (message : texte libre, borné ici)
 const MAX_LENGTH = { name: 200, email: 200, company: 200, phone: 50, message: 5000 };
-const TYPES = ['info', 'demo', 'support', 'other'];
+const TYPES = ['info', 'demo', 'project', 'support', 'other'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[0-9+().\/\s-]{6,50}$/;
 

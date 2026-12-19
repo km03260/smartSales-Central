@@ -98,7 +98,7 @@ export async function sendContactNotification({ name, email, company, phone, mes
     return;
   }
 
-  const typeLabel = { info: 'Informations', demo: 'Démonstration', support: 'Support', other: 'Autre' }[type] || type || 'info';
+  const typeLabel = { info: 'Informations', demo: 'Démonstration', project: 'Projet sur mesure ou reprise', support: 'Support', other: 'Autre' }[type] || type || 'info';
   const subject = `[SmartSales] Nouvelle demande de contact — ${name}`;
 
   // Tout ce qui vient du formulaire public est échappé avant d'entrer dans le HTML du mail

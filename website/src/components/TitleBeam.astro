@@ -129,8 +129,9 @@
 
   async function run() {
     if (!title || !root.classList.contains('tb-armed')) return;
-    const first = title.getBoundingClientRect();
-    if (first.bottom < 0 || first.top > innerHeight) return finish();
+    // Hors écran : lien direct vers une section (/#sur-mesure) ou visiteur qui descend déjà dans la page
+    const offscreen = () => blocks[blocks.length - 1].getBoundingClientRect().bottom < 0 || title.getBoundingClientRect().top > innerHeight;
+    if (offscreen()) return finish();
 
     // Le téléphone s'affiche d'abord : on attend la fin de son dévoilement (aucun sur mobile
     // ou en mouvement réduit), au plus 4 s. Les positions dépendent aussi de la police du titre.
@@ -141,6 +142,7 @@
     const fontsLoaded = Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1500))]);
     await Promise.race([Promise.all([phoneShown, fontsLoaded]), new Promise(r => setTimeout(r, 4000))]);
     await new Promise(r => setTimeout(r, 200));
+    if (offscreen()) return finish();
 
     const mark = [...document.querySelectorAll<HTMLElement>('[data-logo-mark]')].find(el => el.getBoundingClientRect().width > 0);
     // Lignes masquées une à une : les [data-line] d'un bloc, sinon le bloc entier
@@ -361,7 +363,7 @@
     const frame = (now: number) => {
       let more = false;
       // Une erreur ne doit jamais laisser les textes masqués
-      try { more = !aborted && draw(now); } catch { more = false; }
+      try { more = !aborted && !offscreen() && draw(now); } catch { more = false; }
       if (more) requestAnimationFrame(frame);
       else { removeEventListener('resize', onResize); finish(canvas); }
     };
